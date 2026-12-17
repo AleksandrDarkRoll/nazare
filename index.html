@@ -4,9 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>NAZARÉ</title>
-<meta name="claude:search" content="Чёрно-белая игра о катании на гигантской волне в Назаре, снятая будто на плёнку 1970-х. Сёрфера ведут телом через камеру, пальцами по экрану телефона или стрелками: спуск с гребня, поворот внизу, труба. Волны, погода и свет каждый раз разные. Аркада про сёрфинг, big wave surfing game.">
+<meta name="description" content="Ride a giant wave at Nazaré with your body, your fingers or a keyboard. A black-and-white film you play in the browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NAZARÉ: the ocean decides when you play">
+<meta property="og:description" content="Ride a giant wave at Nazaré with your body, your fingers or a keyboard. A black-and-white film you play in the browser.">
+<meta property="og:url" content="https://aleksandrdarkroll.github.io/nazare/">
+<meta property="og:image" content="https://aleksandrdarkroll.github.io/nazare/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Oswald:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Oswald:wght@300;400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#050505;color:#ececec;overflow:hidden;font:16px/1.45 Oswald,"Arial Narrow",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -67,13 +76,13 @@ button:disabled{opacity:.3;cursor:not-allowed}
 .msg{min-height:1.4em;font-size:15px;margin:.8em 0 0;opacity:.9}
 #fcast{margin:.2em 0 1em;width:min(100%,560px)}
 #fstat{font:600 clamp(16px,2.2vw,22px) Oswald;margin-bottom:.15em}
-#fnote{font:300 14px Oswald;opacity:.8}
+#fnote{font:300 14px/1.35 Oswald;opacity:.8;margin-bottom:14px}
 #bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:84px;margin:.7em 0 .2em;position:relative}
 #bars .b{display:flex;flex-direction:column;justify-content:flex-end;height:100%;font-size:11px;opacity:.9}
 #bars .b i{display:block;background:#777;min-height:2px}
 #bars .b.on i{background:#f2f2f2}
 #bars .lbl{font-size:11px;opacity:.7;margin-top:3px}
-#bars .thr{position:absolute;left:0;right:0;border-top:1px dashed #bbb;font-size:10px;text-align:right;opacity:.7;pointer-events:none}
+#bars .thr{position:absolute;left:0;right:0;border-top:1px dashed #bbb;font-size:10px;text-align:right;opacity:.7;pointer-events:none;transform:translateY(100%)}
 #mail,#spot{font:300 13px/1.4 Oswald;opacity:.9;margin-top:.5em;text-align:left;border-left:2px solid #bbb;padding-left:10px}
 #mail b,#spot b{font-weight:600}
 #spot svg{display:block;width:100%;height:26px;margin-top:3px}
@@ -116,12 +125,35 @@ input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#trick.pop{animation:none;opacity:1}}
 #res{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#1a1a1a;font:400 clamp(16px,2.4vw,26px) Oswald;opacity:0;transition:opacity .25s;pointer-events:none}#res.in{opacity:.8}
 #frame.white #vig,#frame.white #flick,#frame.white #chem,#frame.white #fx,#frame.white #grain{visibility:hidden}
-#esc{position:absolute;left:50%;top:3%;transform:translateX(-50%);pointer-events:auto;background:none;border:0;color:#ddd;opacity:.55;font:300 14px Oswald;padding:8px 16px;cursor:pointer;min-width:0}#esc:hover,#esc:focus-visible{opacity:1}
+#esc{position:absolute;left:50%;top:3%;transform:translateX(-50%);pointer-events:auto;background:rgba(10,10,10,.5);border:0;border-radius:3px;color:#eee;opacity:.85;font:400 14px Oswald;padding:8px 16px;cursor:pointer;min-width:0}#esc:hover,#esc:focus-visible{opacity:1}
 #modes{max-width:560px;margin-left:auto;margin-right:auto}#modes [data-mode=cam]{flex:1 1 100%;max-width:none;padding-top:16px;padding-bottom:16px}#modes [data-mode=cam] b{font-size:1.5em}
-#modes button:not([data-mode=cam]){flex:1 1 40%;min-width:0;background:none;color:#ddd;border:1px solid #777;padding:8px 12px}body.share:not(.cam) #modes button{flex:1 1 100%;background:#e6e6e6;color:#111}
-body.share #bars,body.share #mail,body.share #spot,body.share #notify,body.share #rot,body.share:not(.cam) [data-mode=cam],body.share [data-mode=tilt],body.share:not(.cam) [data-char=me],body.share .src{display:none!important}
+#modes button.hide{display:none}#modes button:not([data-mode=cam]){flex:1 1 40%;min-width:0;background:none;color:#ddd;border:1px solid #777;padding:8px 12px}body.share:not(.cam) #modes button{flex:1 1 100%;background:#e6e6e6;color:#111}
+body.share:not(.net) #stormBox,body.share #mail,body.share #spot,body.share #notify,body.share #rot,body.share:not(.cam) [data-mode=cam],body.share [data-mode=tilt],body.share:not(.cam) [data-char=me],body.share:not(.net) .src{display:none!important}
 body.turned #frame{transform:translate(-50%,-50%) rotate(90deg)}
 body.share #menu{padding:2% 7%}body.share #menu h1{font-size:clamp(44px,11vmax,104px)}body.share #menu .modes button{min-width:260px}
+#langs{position:absolute;right:2.5%;top:3%;display:flex;gap:2px}#langs button{background:none;color:#ddd;font:400 13px Oswald;min-width:44px;padding:0;opacity:.6}#langs button[aria-pressed=true]{opacity:1;text-decoration:underline;text-underline-offset:4px}
+#more{margin-top:.8em;font-size:14px}#more summary{cursor:pointer;padding:12px;opacity:.75;list-style:none;text-decoration:underline;text-underline-offset:4px}
+#poster{width:auto;max-height:42vh;border:1px solid #666;margin:0 0 1em}#oSave{display:inline-flex;align-items:center;color:#ddd;border:1px solid #888;border-radius:3px;padding:10px 18px;min-height:44px;text-decoration:none}
+#over .modes>*{width:auto}#over #oShare{background:#e9e9e9}
+body.low #over{padding:2% 4%}body.low #over h1{font-size:44px}body.low #poster{position:absolute;left:3%;top:8%;max-height:84%;margin:0}body.low #over.pic{padding-left:46%}
+#shr{position:absolute;left:50%;top:calc(3% + 44px);transform:translateX(-50%);pointer-events:auto;background:rgba(10,10,10,.55);color:#eee;border:1px solid #888;font:400 14px Oswald}
+#hint{position:absolute;inset:24% 4% 24%;display:flex;gap:4%;text-align:center;font:400 clamp(14px,2.2vw,22px)/1.2 Oswald}#hint div{flex:1;border:1px dashed rgba(240,240,240,.6);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center}#hint b{font-size:2em;line-height:1}#hint i{position:absolute;left:0;right:0;bottom:-1.6em;font-style:normal;opacity:.85}
+.gap{height:min(36vh,300px)}
+body.low #calib #go{position:absolute;left:3%;bottom:5%;width:42%}
+body.tall #frame{border-radius:0}body.tall .card{padding:56px 5% 8%}body.share.tall #menu{padding:56px 7% 8%}body.share.tall #menu h1{font-size:23vw}body.tall #langs{top:8px;right:8px}body.tall #over h1{font-size:17vw}body.tall #poster{max-height:46vh}
+body.tall .alist{max-height:34vh}body.tall .ainfo{max-height:none}
+body.tall #vf.big{top:12px;width:60%}body.tall #calib{justify-content:flex-start;padding-top:calc(45vw + 24px)}body.tall #calib .gap{display:none}
+body.tall #hero{background:linear-gradient(rgba(5,5,5,0) 0 40%,rgba(5,5,5,.9) 56%);justify-content:flex-end}body.tall .hbox{width:100%}
+body.low #calib{padding:2% 3% 2% 47%;text-align:left;align-items:stretch}body.low #calib .gap{display:none}body.low #calib h2{font-size:24px}body.low #calib .lead{font-size:13px;line-height:1.3;margin:.2em 0 .4em}body.low #calib .row{gap:6px;margin-top:.3em}body.low #calib .row button{font-size:13px;padding:6px 10px}body.low #vf.big{left:3%;right:auto;top:12%;width:42%;transform:none}
+#fail{position:fixed;inset:0;z-index:20;background:#050505;color:#ececec;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8%}#fail p{max-width:46ch;font:300 17px/1.45 Oswald,"Arial Narrow",sans-serif;opacity:.9}
+#stormBox.on{border:1px solid #777;border-radius:4px;padding:14px 16px;margin-top:10px;background:rgba(8,8,8,.72);text-align:left}
+#storm h3{font:700 20px/1.2 Oswald;margin:0}#storm .when{font:400 16px Oswald;margin:0 0 .6em;opacity:.85}#storm dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0;font-size:14px;line-height:1.35}#storm dt{opacity:.65}#storm dd{margin:0}
+#storm mark{background:#e9e9e9;color:#111;border-radius:2px;padding:0 6px;font-size:.9em}.barsT{font:300 12px Oswald;opacity:.7;margin:12px 0 0}#stormBox.on #bars{text-align:center}
+#stormSrc{font:300 12px/1.45 Oswald;opacity:.8;margin-top:8px}#stormSrc a{color:inherit}
+#swim{position:absolute;inset:0;pointer-events:none;text-align:center;font:400 clamp(15px,2.3vw,24px)/1.25 Oswald;color:#f2f2f2;text-shadow:0 0 6px #000,0 1px 2px #000}
+#swArr{position:absolute;left:50%;top:9%;width:1.6em;margin-left:-.8em;font-size:clamp(28px,5vw,54px);line-height:1}
+#swD{position:absolute;left:0;right:0;top:calc(9% + clamp(34px,6vw,62px))}#swT{position:absolute;right:3%;top:3%;font-size:.85em}#swT.warn{color:#fff;font-weight:700}
+#swH{position:absolute;left:5%;right:5%;bottom:7%;margin:0}#swSkip{position:absolute;left:3%;top:3%;pointer-events:auto;background:rgba(10,10,10,.5);border:0;border-radius:3px;color:#eee;font:400 14px Oswald;padding:8px 14px}
 </style>
 </head>
 <body>
@@ -130,18 +162,22 @@ body.share #menu{padding:2% 7%}body.share #menu h1{font-size:clamp(44px,11vmax,1
   <canvas id="gl"></canvas>
   <div id="hud" class="hide">
    <div id="tl"><div id="score">0</div><div id="mult"></div></div>
-   <div id="tr"><div id="spd">0 км/ч</div><div id="dist"></div><div id="wv"></div></div>
+   <div id="tr"><div id="spd"></div><div id="dist"></div><div id="wv"></div></div>
    <div id="trick"></div>
    <div id="act" aria-live="polite"></div>
    <div id="foam"><span id="foamT">пена позади</span><div><i id="foamI"></i></div></div>
    <div id="gauge"><svg viewBox="0 0 100 60"><path d="M10 30 A40 40 0 0 1 90 30" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="2 3"/><g id="board"><ellipse cx="50" cy="30" rx="34" ry="5" fill="#eee"/><circle id="crouchDot" cx="50" cy="30" r="3" fill="#111"/></g></svg><div id="gaugeT">руль</div></div>
    <canvas id="map" width="520" height="600"></canvas>
    <button id="esc">Меню</button>
+   <button id="shr" class="hide"></button>
+   <div id="hint" class="hide" aria-hidden="true"><div><b>↑</b><span id="hU"></span></div><div><b>↓</b><span id="hD"></span></div><i id="hC"></i></div>
   <div id="cap">NAZARÉ · PRAIA DO NORTE</div>
   </div>
+  <div id="swim" class="hide" aria-live="polite"><div id="swArr" aria-hidden="true">▲</div><div id="swD"></div><div id="swT"></div><p id="swH"></p><button id="swSkip">Пропустить</button></div>
   <div id="vf" class="hide"><video id="vid" playsinline muted></video><canvas id="vfc" width="160" height="120"></canvas><div id="vfmsg"></div></div>
 
   <section id="menu" class="card">
+   <div id="langs"><button data-lang="en">EN</button><button data-lang="pt">PT</button><button data-lang="ru">RU</button></div>
    <p class="pre">фильм о большой волне</p>
    <h1>NAZARÉ</h1>
    <p class="sub">Praia do Norte, Португалия</p>
@@ -149,17 +185,21 @@ body.share #menu{padding:2% 7%}body.share #menu h1{font-size:clamp(44px,11vmax,1
     <div id="fstat">Смотрю прогноз океана…</div>
     <div id="fnote"></div>
    <div class="modes" id="modes">
-    <button data-mode="cam"><b>Тело</b><span>телефон на подставке или веб-камера следит за вами целиком</span></button>
-    <button data-mode="tilt"><b>Руль</b><span>поворачивайте телефон в руках</span></button>
-    <button data-mode="keys"><b>Клавиатура</b><span>← → поворот, ↓ присесть</span></button>
+    <button data-mode="cam" disabled><b>Тело</b><span>телефон на подставке или веб-камера следит за вами целиком</span></button>
+    <button data-mode="tilt" disabled><b>Руль</b><span>поворачивайте телефон в руках</span></button>
+    <button data-mode="watch" class="hide" disabled><b>Часы</b><span>рука с Apple Watch ведёт доску</span></button>
+    <button data-mode="keys" disabled><b>Клавиатура</b><span>← → поворот, ↓ присесть</span></button>
    </div>
    <p class="msg" id="menuMsg"></p>
-    <div id="bars"></div>
+    <section id="stormBox" aria-labelledby="stH"><div id="storm" class="hide"></div><div id="bars"></div><div id="stormSrc" class="hide"></div></section>
     <div id="mail" class="hide"></div>
     <div id="spot" class="hide"></div>
    </div>
-   <div class="row"><span>Едет</span><button class="ghost chr" data-char="ze">Зé Бигоде</button><button class="ghost chr" data-char="bot">Робот</button><button class="ghost chr" data-char="me">Свой герой</button></div>
-   <div class="row"><label for="rname">Райдер</label><input id="rname" maxlength="24" placeholder="ваше имя в журнале" autocomplete="nickname"><button class="ghost" id="practice">Архив гигантов — тренировка</button><button class="ghost" id="notify">Сообщить, когда придёт волна</button></div>
+   <div class="row"><button class="ghost hide" id="golive">Выйти на живую волну</button><button class="ghost" id="practice">Архив гигантов — тренировка</button><button class="ghost hide" id="shLast"></button><button class="ghost" id="shGame">Позвать друга</button><button class="ghost" id="notify">Сообщить, когда придёт волна</button></div>
+   <details id="more"><summary>Райдер и имя</summary>
+    <div class="row"><span>Едет</span><button class="ghost chr" data-char="bot">Робот N-74</button><button class="ghost chr" data-char="ze">Зé Бигоде</button><button class="ghost chr" data-char="me">Свой герой</button></div>
+    <div class="row"><label for="rname">Имя</label><input id="rname" maxlength="24" placeholder="ваше имя в журнале" autocomplete="nickname"></div>
+   </details>
    <div id="log" class="log"></div>
    <p class="src">Рекорд: <span id="bestM">—</span> · <a href="https://nazarewaves.com/en/webcams" target="_blank" rel="noopener">живые камеры Praia do Norte</a> · Буй: <a href="https://monican.hidrografico.pt/boias.nazare" target="_blank" rel="noopener">Instituto Hidrográfico</a> · Прогноз: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>
   </section>
@@ -167,7 +207,7 @@ body.share #menu{padding:2% 7%}body.share #menu h1{font-size:clamp(44px,11vmax,1
   <section id="arch" class="card hide">
    <p class="pre">записи буя у каньона за последний год</p>
    <h2>Архив гигантов</h2>
-   <p class="lead">Тренируйтесь на прошлых массивах: размер и период волны — с буя, как было в тот день. Результаты идут в журнал этого массива.</p>
+   <p class="lead">Тренируйтесь на прошлых массивах. Данные о море — с буя, как было в тот день. Высота волны в игре — симуляция по этим данным.</p>
    <div id="archList" class="alist"></div>
    <div id="archInfo" class="ainfo"></div>
    <div class="modes"><button id="archGo" disabled>Тренироваться на этой волне</button><button class="ghost" id="archBack">Назад</button></div>
@@ -185,7 +225,7 @@ body.share #menu{padding:2% 7%}body.share #menu h1{font-size:clamp(44px,11vmax,1
   <section id="calib" class="card clear hide">
    <h2 id="calT">Встаньте прямо</h2>
    <p class="lead" id="calP"></p>
-   <div style="height:min(36vh,300px)"></div>
+   <div class="gap"></div>
    <div id="calCtl" class="calctl">
     <canvas id="calM" width="420" height="64" aria-label="Наклон и присед"></canvas>
     <div id="calS" class="cals"></div>
@@ -203,7 +243,8 @@ body.share #menu{padding:2% 7%}body.share #menu h1{font-size:clamp(44px,11vmax,1
    <h1 id="oT">WIPEOUT</h1>
    <p class="sub" id="oWhy"></p>
    <div class="stats"><div><b id="oScore">0</b>очки</div><div><b id="oWaves">0</b>волн</div><div><b id="oBest">0</b>рекорд</div></div>
-   <div class="modes"><button id="again">Ещё волна</button><button class="ghost" id="toMenu">В меню</button></div>
+   <img id="poster" class="hide" alt="">
+   <div class="modes"><button id="again">Ещё волна</button><button id="oShare">Поделиться</button><a id="oSave" class="hide" download="nazare.jpg">Сохранить картинку</a><button class="ghost" id="toMenu">В меню</button></div>
    <p class="msg" id="oHint"></p>
    <div id="oLog" class="log"></div>
   </section>
@@ -219,20 +260,268 @@ body.share #menu{padding:2% 7%}body.share #menu h1{font-size:clamp(44px,11vmax,1
 </div>
 <div id="rot">Поверните телефон горизонтально — плёнка широкая.</div>
 
-<script>window.NZ_SHARE={"cam": true, "swells": [{"start": "2026-11-18 13:00", "end": "2026-11-20 05:00", "peak": "2026-11-18 16:00", "hs": 6.2, "hmax": 7.9, "tp": 16.0, "face": 12.4, "hours": 32, "series": [5.6, 5.6, 6.2, 5.7, 5.1, 5.5, 5.4, 5.3, 5.4, 5.8, 5.8, 5.3, 5.9, 5.3, 5.7, 5.3, 6.0, 5.4, 5.5, 5.9, 5.6, 5.6, 6.0, 5.3, 5.7, 5.1, 5.0, 5.0, 5.0, 5.2, 5.2, 5.0], "note": {"dates": ["2026-11-18", "2026-11-19", "2026-11-20"], "title": "Первые гиганты сезона 2026/27", "text": "После спокойного начала ноября свелл пришёл 18-го и держался три дня. По словам Nazaré Waves, самым большим был день 19-го, а 20-го были лучшие условия. В воде был британец Эндрю Коттон. Некоторые СМИ писали о волнах больше 20 м, но это оценка метеорологов, не замер.", "riders": ["Andrew Cotton"], "links": [{"label": "Видео дня 19 ноября в 4K (BestProImages, Surftotal)", "url": "https://surftotal.com/noticias/nacionais/item/27782-nazare-recebe-primeiras-ondas-gigantes-da-temporada-2026-27-video"}, {"label": "Nazaré Waves: рассказ и ролики Surfing Visions", "url": "https://nazarewaves.com/pt/news/284"}, {"label": "Искать ролики на YouTube", "url": "https://www.youtube.com/results?search_query=Nazar%C3%A9+19+novembro+2026+ondas+gigantes"}]}}, {"start": "2026-10-02 00:00", "end": "2026-10-02 04:00", "peak": "2026-10-02 04:00", "hs": 5.5, "hmax": 6.9, "tp": 16.0, "face": 11.0, "hours": 4, "series": [5.1, 5.0, 5.2, 5.5], "note": null}, {"start": "2026-04-11 21:00", "end": "2026-04-13 07:00", "peak": "2026-04-12 13:00", "hs": 6.6, "hmax": 9.6, "tp": 16.0, "face": 13.2, "hours": 27, "series": [5.2, 5.1, 5.2, 5.4, 5.3, 5.3, 5.8, 5.6, 5.7, 6.2, 6.5, 6.5, 6.6, 5.3, 6.1, 5.7, 5.8, 5.9, 5.2, 6.5, 5.6, 6.5, 5.9, 5.9, 5.0, 5.7, 5.2], "note": {"dates": ["2026-04-09", "2026-04-11", "2026-04-12", "2026-04-13"], "title": "Апрельский гигант", "text": "Сезон должен был закончиться, но апрель принёс ещё один массив: по письму Nazaré Waves — три дня больших волн со штормом. В апреле сообщали, что Лукаса «Шумбо» Шианку забуксировали на волну, которую очевидцы оценили примерно в 75 футов (около 23 м). Размер не подтверждён: рекорд Назаре по-прежнему 26,2 м.", "riders": ["Lucas «Chumbo» Chianca"], "links": [{"label": "Шианка и волна в ~75 футов (видео)", "url": "https://www.pulse.bot/outdoors/news/lucas-chumbo-chianca-charges-possible-75-foot-nazare-record-wave-video-2f259790-f305-4b03-9191-903ac77c5081/"}, {"label": "Искать ролики на YouTube", "url": "https://www.youtube.com/results?search_query=Nazar%C3%A9+April+2026+Chumbo"}]}}, {"start": "2026-03-06 00:00", "end": "2026-03-07 01:00", "peak": "2026-03-06 07:00", "hs": 6.2, "hmax": 9.5, "tp": 11.5, "face": 12.8, "hours": 21, "series": [5.2, 5.1, 5.7, 5.2, 5.5, 5.2, 5.7, 6.2, 5.8, 5.5, 5.4, 5.9, 5.6, 5.5, 5.7, 5.6, 5.1, 5.7, 5.0, 5.1, 5.1], "note": null}, {"start": "2026-01-27 14:00", "end": "2026-01-28 16:00", "peak": "2026-01-28 13:00", "hs": 7.7, "hmax": 11.6, "tp": 19.3, "face": 15.7, "hours": 9, "series": [5.9, 5.1, 5.4, 5.8, 5.8, 7.7, 6.6, 7.3, 6.3], "note": {"dates": ["2026-01-21", "2026-01-22", "2026-01-23", "2026-01-24", "2026-01-25", "2026-01-26", "2026-01-27", "2026-01-28"], "title": "Январь: самый большой массив года", "text": "По записям буя у каньона это самый мощный массив за последний год: значительная высота волны доходила до 14 м, период — больше 20 секунд. Nazaré Waves обещала гигантов 23–25 января и спрашивала, не придёт ли волна в 100 футов. 28 января на Назаре обрушился шторм «Кристин», и в городе ввели режим бедствия.", "riders": [], "links": [{"label": "MEO Beachcam: шторм несёт первый гигантский свелл года", "url": "https://beachcam.meo.pt/newsroom/2026/01/tempestade-traz-primeiro-swell-gigante-do-ano-a-nazare/"}, {"label": "Искать ролики на YouTube", "url": "https://www.youtube.com/results?search_query=Nazar%C3%A9+janeiro+2026+ondas+gigantes"}]}}, {"start": "2026-01-21 22:00", "end": "2026-01-26 12:00", "peak": "2026-01-25 09:00", "hs": 14.0, "hmax": null, "tp": 23.3, "face": 28.0, "hours": 83, "series": [5.1, 5.2, 6.0, 7.0, 6.5, 8.0, 7.8, 7.7, 6.1, 6.4, 7.4, 8.0, 7.2, 7.2, 7.1, 6.2, 6.4, 6.3, 5.4, 5.1, 5.6, 5.0, 5.2, 5.3, 5.3, 5.2, 5.1, 5.2, 5.4, 5.4, 5.3, 6.5, 6.8, 7.2, 7.1, 7.8, 7.3, 7.6, 6.9, 7.2, 6.1, 6.8, 6.7, 6.4, 7.8, 8.4, 7.3, 7.3, 7.2, 7.6, 6.2, 7.3, 11.5, 6.7, 7.2, 7.0, 7.7, 7.3, 9.2, 8.0, 8.5, 7.3, 7.2, 6.9, 6.3, 7.4, 7.2, 6.6, 6.0, 6.5, 7.0, 5.7, 9.8, 14.0, 9.7, 5.4, 5.0, 13.8, 6.8, 10.5, 5.0, 10.2, 10.0], "note": {"dates": ["2026-01-21", "2026-01-22", "2026-01-23", "2026-01-24", "2026-01-25", "2026-01-26", "2026-01-27", "2026-01-28"], "title": "Январь: самый большой массив года", "text": "По записям буя у каньона это самый мощный массив за последний год: значительная высота волны доходила до 14 м, период — больше 20 секунд. Nazaré Waves обещала гигантов 23–25 января и спрашивала, не придёт ли волна в 100 футов. 28 января на Назаре обрушился шторм «Кристин», и в городе ввели режим бедствия.", "riders": [], "links": [{"label": "MEO Beachcam: шторм несёт первый гигантский свелл года", "url": "https://beachcam.meo.pt/newsroom/2026/01/tempestade-traz-primeiro-swell-gigante-do-ano-a-nazare/"}, {"label": "Искать ролики на YouTube", "url": "https://www.youtube.com/results?search_query=Nazar%C3%A9+janeiro+2026+ondas+gigantes"}]}}, {"start": "2026-01-16 09:00", "end": "2026-01-17 12:00", "peak": "2026-01-17 07:00", "hs": 5.9, "hmax": 7.6, "tp": 16.2, "face": 11.8, "hours": 14, "series": [5.1, 5.0, 5.8, 5.5, 5.7, 5.4, 5.1, 5.8, 5.9, 5.5, 5.4, 5.3, 5.3, 5.0], "note": null}, {"start": "2025-12-19 17:00", "end": "2025-12-22 12:00", "peak": "2025-12-21 22:00", "hs": 6.9, "hmax": 10.3, "tp": 16.5, "face": 13.9, "hours": 47, "series": [6.1, 6.4, 5.9, 5.9, 6.1, 5.8, 5.2, 6.5, 5.4, 5.5, 5.8, 5.1, 5.7, 5.0, 5.0, 5.2, 5.2, 5.5, 5.1, 5.3, 5.4, 5.2, 5.0, 5.8, 5.8, 5.1, 5.1, 5.1, 5.0, 5.5, 5.2, 5.3, 5.3, 5.3, 6.9, 6.4, 6.4, 5.5, 6.1, 5.5, 5.7, 5.1, 5.2, 5.2, 5.1, 5.1, 5.2], "note": {"dates": ["2025-12-13", "2025-12-19", "2025-12-20", "2025-12-21", "2025-12-22"], "title": "Декабрь 2025: после Challenge", "text": "13 декабря прошёл Tudor Nazaré Big Wave Challenge. Из-за отключения электричества его остановили после первого раунда. Победили Лукас Шианка (23,60 из 30) и Жюстин Дюпон — её четвёртый титул. Среди команд выиграли Ник фон Рупп и Клеман Розейро. Через неделю, 19–22 декабря, буй записал ещё один гигантский массив.", "riders": ["Lucas Chianca", "Nic von Rupp", "Clément Roseyro", "Pedro Scooby", "Justine Dupont"], "links": [{"label": "Результаты Challenge (Swellnet)", "url": "https://www.swellnet.com/news/form-guide/2025/12/14/nic-von-rupp-clement-roseyro-justine-dupont-and-lucas-chianca-win-nazar%C3%A9"}, {"label": "Ник фон Рупп побеждает — видео (A Bola)", "url": "https://www.abola.pt/noticias/portugues-nic-von-rupp-vence-nas-ondas-gigantes-da-nazare-video-2025121320320172138"}, {"label": "Обзор Red Bull, 33 минуты", "url": "https://www.redbull.com/int-en/nazare-big-wave-challenge-recap"}, {"label": "Искать ролики на YouTube", "url": "https://www.youtube.com/results?search_query=Tudor+Nazar%C3%A9+Big+Wave+Challenge+2025"}]}}]};</script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script>window.NZ_SHARE={"cam": true, "net": true, "live": "", "events": "", "eventsKey": "", "site": "https://aleksandrdarkroll.github.io/nazare/", "swells": [{"start": "2026-11-18 13:00", "end": "2026-11-20 05:00", "peak": "2026-11-18 16:00", "hs": 6.2, "hmax": 7.9, "tp": 16.0, "face": 12.4, "hours": 32, "series": [5.6, 5.6, 6.2, 5.7, 5.1, 5.5, 5.4, 5.3, 5.4, 5.8, 5.8, 5.3, 5.9, 5.3, 5.7, 5.3, 6.0, 5.4, 5.5, 5.9, 5.6, 5.6, 6.0, 5.3, 5.7, 5.1, 5.0, 5.0, 5.0, 5.2, 5.2, 5.0], "note": {"dates": ["2026-11-18", "2026-11-19", "2026-11-20"], "title": "Первые гиганты сезона 2026/27", "text": "После спокойного начала ноября свелл пришёл 18-го и держался три дня. По словам Nazaré Waves, самым большим был день 19-го, а 20-го были лучшие условия. В воде был британец Эндрю Коттон. Некоторые СМИ писали о волнах больше 20 м, но это оценка метеорологов, не замер.", "riders": ["Andrew Cotton"], "links": [{"label": "Видео дня 19 ноября в 4K (BestProImages, Surftotal)", "url": "https://surftotal.com/noticias/nacionais/item/27782-nazare-recebe-primeiras-ondas-gigantes-da-temporada-2026-27-video"}, {"label": "Nazaré Waves: рассказ и ролики Surfing Visions", "url": "https://nazarewaves.com/pt/news/284"}, {"label": "Искать ролики на YouTube", "url": "https://www.youtube.com/results?search_query=Nazar%C3%A9+19+novembro+2026+ondas+gigantes"}], "en": {"title": "First giants of the 2026/27 season", "text": "After a quiet start to November the swell arrived on the 18th and held for three days. According to Nazaré Waves the 19th was the biggest day and the 20th had the best conditions. Andrew Cotton from Britain was in the water. Some media wrote of waves over 20 m, but that is a forecasters’ estimate, not a measurement.", "labels": ["19 November in 4K (BestProImages, Surftotal)", "Nazaré Waves: story and Surfing Visions videos", "Search YouTube for videos"]}, "pt": {"title": "Os primeiros gigantes da época 2026/27", "text": "Depois de um início de novembro calmo, a ondulação chegou no dia 18 e durou três dias. Segundo a Nazaré Waves, o dia 19 foi o maior e o dia 20 teve as melhores condições. O britânico Andrew Cotton esteve na água. Alguns meios falaram de ondas acima de 20 m, mas é uma estimativa de meteorologistas, não uma medição.", "labels": ["O dia 19 de novembro em 4K (BestProImages, Surftotal)", "Nazaré Waves: relato e vídeos da Surfing Visions", "Procurar vídeos no YouTube"]}}}, {"start": "2026-10-02 00:00", "end": "2026-10-02 04:00", "peak": "2026-10-02 04:00", "hs": 5.5, "hmax": 6.9, "tp": 16.0, "face": 11.0, "hours": 4, "series": [5.1, 5.0, 5.2, 5.5], "note": null}, {"start": "2026-04-11 21:00", "end": "2026-04-13 07:00", "peak": "2026-04-12 13:00", "hs": 6.6, "hmax": 9.6, "tp": 16.0, "face": 13.2, "hours": 27, "series": [5.2, 5.1, 5.2, 5.4, 5.3, 5.3, 5.8, 5.6, 5.7, 6.2, 6.5, 6.5, 6.6, 5.3, 6.1, 5.7, 5.8, 5.9, 5.2, 6.5, 5.6, 6.5, 5.9, 5.9, 5.0, 5.7, 5.2], "note": {"dates": ["2026-04-09", "2026-04-11", "2026-04-12", "2026-04-13"], "title": "Апрельский гигант", "text": "Сезон должен был закончиться, но апрель принёс ещё один массив: по письму Nazaré Waves — три дня больших волн со штормом. В апреле сообщали, что Лукаса «Шумбо» Шианку забуксировали на волну, которую очевидцы оценили примерно в 75 футов (около 23 м). Размер не подтверждён: рекорд Назаре по-прежнему 26,2 м.", "riders": ["Lucas «Chumbo» Chianca"], "links": [{"label": "Шианка и волна в ~75 футов (видео)", "url": "https://www.pulse.bot/outdoors/news/lucas-chumbo-chianca-charges-possible-75-foot-nazare-record-wave-video-2f259790-f305-4b03-9191-903ac77c5081/"}, {"label": "Искать ролики на YouTube", "url": "https://www.youtube.com/results?search_query=Nazar%C3%A9+April+2026+Chumbo"}], "en": {"title": "The April giant", "text": "The season should have been over, but April brought one more swell: three days of big waves with a storm, according to the Nazaré Waves email. In April it was reported that Lucas “Chumbo” Chianca was towed into a wave that witnesses put at roughly 75 feet (about 23 m). The size is unconfirmed; the Nazaré record is still 26.2 m.", "labels": ["Chianca and the ~75 ft wave (video)", "Search YouTube for videos"]}, "pt": {"title": "O gigante de abril", "text": "A época devia ter acabado, mas abril trouxe mais uma ondulação: três dias de ondas grandes com tempestade, segundo o email da Nazaré Waves. Em abril foi noticiado que Lucas «Chumbo» Chianca foi rebocado para uma onda que testemunhas estimaram em cerca de 75 pés (uns 23 m). O tamanho não está confirmado; o recorde da Nazaré continua a ser 26,2 m.", "labels": ["Chianca e a onda de ~75 pés (vídeo)", "Procurar vídeos no YouTube"]}}}, {"start": "2026-03-06 00:00", "end": "2026-03-07 01:00", "peak": "2026-03-06 07:00", "hs": 6.2, "hmax": 9.5, "tp": 11.5, "face": 12.8, "hours": 21, "series": [5.2, 5.1, 5.7, 5.2, 5.5, 5.2, 5.7, 6.2, 5.8, 5.5, 5.4, 5.9, 5.6, 5.5, 5.7, 5.6, 5.1, 5.7, 5.0, 5.1, 5.1], "note": null}, {"start": "2026-01-27 14:00", "end": "2026-01-28 16:00", "peak": "2026-01-28 13:00", "hs": 7.7, "hmax": 11.6, "tp": 19.3, "face": 15.7, "hours": 9, "series": [5.9, 5.1, 5.4, 5.8, 5.8, 7.7, 6.6, 7.3, 6.3], "note": {"dates": ["2026-01-21", "2026-01-22", "2026-01-23", "2026-01-24", "2026-01-25", "2026-01-26", "2026-01-27", "2026-01-28"], "title": "Январь: самый большой массив года", "text": "По записям буя у каньона это самый мощный массив за последний год: значительная высота волны доходила до 14 м, период — больше 20 секунд. Nazaré Waves обещала гигантов 23–25 января и спрашивала, не придёт ли волна в 100 футов. 28 января на Назаре обрушился шторм «Кристин», и в городе ввели режим бедствия.", "riders": [], "links": [{"label": "MEO Beachcam: шторм несёт первый гигантский свелл года", "url": "https://beachcam.meo.pt/newsroom/2026/01/tempestade-traz-primeiro-swell-gigante-do-ano-a-nazare/"}, {"label": "Искать ролики на YouTube", "url": "https://www.youtube.com/results?search_query=Nazar%C3%A9+janeiro+2026+ondas+gigantes"}], "en": {"title": "January: the biggest swell of the year", "text": "By the records of the buoy near the canyon this was the most powerful swell of the past year: significant wave height reached 14 m and the period went beyond 20 seconds. Nazaré Waves promised giants for 23–25 January and asked whether a 100-foot wave might come. On 28 January storm Kristin hit Nazaré and a state of calamity was declared in the town.", "labels": ["MEO Beachcam: storm brings the first giant swell of the year", "Search YouTube for videos"]}, "pt": {"title": "Janeiro: a maior ondulação do ano", "text": "Pelos registos da boia junto ao canhão, foi a ondulação mais forte do último ano: a altura significativa chegou aos 14 m e o período passou dos 20 segundos. A Nazaré Waves prometia gigantes para 23–25 de janeiro e perguntava se viria uma onda de 100 pés. A 28 de janeiro a tempestade Kristin atingiu a Nazaré e foi declarada a situação de calamidade.", "labels": ["MEO Beachcam: tempestade traz o primeiro swell gigante do ano", "Procurar vídeos no YouTube"]}}}, {"start": "2026-01-21 22:00", "end": "2026-01-26 12:00", "peak": "2026-01-25 09:00", "hs": 14.0, "hmax": null, "tp": 23.3, "face": 28.0, "hours": 83, "series": [5.1, 5.2, 6.0, 7.0, 6.5, 8.0, 7.8, 7.7, 6.1, 6.4, 7.4, 8.0, 7.2, 7.2, 7.1, 6.2, 6.4, 6.3, 5.4, 5.1, 5.6, 5.0, 5.2, 5.3, 5.3, 5.2, 5.1, 5.2, 5.4, 5.4, 5.3, 6.5, 6.8, 7.2, 7.1, 7.8, 7.3, 7.6, 6.9, 7.2, 6.1, 6.8, 6.7, 6.4, 7.8, 8.4, 7.3, 7.3, 7.2, 7.6, 6.2, 7.3, 11.5, 6.7, 7.2, 7.0, 7.7, 7.3, 9.2, 8.0, 8.5, 7.3, 7.2, 6.9, 6.3, 7.4, 7.2, 6.6, 6.0, 6.5, 7.0, 5.7, 9.8, 14.0, 9.7, 5.4, 5.0, 13.8, 6.8, 10.5, 5.0, 10.2, 10.0], "note": {"dates": ["2026-01-21", "2026-01-22", "2026-01-23", "2026-01-24", "2026-01-25", "2026-01-26", "2026-01-27", "2026-01-28"], "title": "Январь: самый большой массив года", "text": "По записям буя у каньона это самый мощный массив за последний год: значительная высота волны доходила до 14 м, период — больше 20 секунд. Nazaré Waves обещала гигантов 23–25 января и спрашивала, не придёт ли волна в 100 футов. 28 января на Назаре обрушился шторм «Кристин», и в городе ввели режим бедствия.", "riders": [], "links": [{"label": "MEO Beachcam: шторм несёт первый гигантский свелл года", "url": "https://beachcam.meo.pt/newsroom/2026/01/tempestade-traz-primeiro-swell-gigante-do-ano-a-nazare/"}, {"label": "Искать ролики на YouTube", "url": "https://www.youtube.com/results?search_query=Nazar%C3%A9+janeiro+2026+ondas+gigantes"}], "en": {"title": "January: the biggest swell of the year", "text": "By the records of the buoy near the canyon this was the most powerful swell of the past year: significant wave height reached 14 m and the period went beyond 20 seconds. Nazaré Waves promised giants for 23–25 January and asked whether a 100-foot wave might come. On 28 January storm Kristin hit Nazaré and a state of calamity was declared in the town.", "labels": ["MEO Beachcam: storm brings the first giant swell of the year", "Search YouTube for videos"]}, "pt": {"title": "Janeiro: a maior ondulação do ano", "text": "Pelos registos da boia junto ao canhão, foi a ondulação mais forte do último ano: a altura significativa chegou aos 14 m e o período passou dos 20 segundos. A Nazaré Waves prometia gigantes para 23–25 de janeiro e perguntava se viria uma onda de 100 pés. A 28 de janeiro a tempestade Kristin atingiu a Nazaré e foi declarada a situação de calamidade.", "labels": ["MEO Beachcam: tempestade traz o primeiro swell gigante do ano", "Procurar vídeos no YouTube"]}}}, {"start": "2026-01-16 09:00", "end": "2026-01-17 12:00", "peak": "2026-01-17 07:00", "hs": 5.9, "hmax": 7.6, "tp": 16.2, "face": 11.8, "hours": 14, "series": [5.1, 5.0, 5.8, 5.5, 5.7, 5.4, 5.1, 5.8, 5.9, 5.5, 5.4, 5.3, 5.3, 5.0], "note": null}, {"start": "2025-12-19 19:00", "end": "2025-12-22 12:00", "peak": "2025-12-21 22:00", "hs": 6.9, "hmax": 10.3, "tp": 16.5, "face": 13.9, "hours": 45, "series": [5.9, 5.9, 6.1, 5.8, 5.2, 6.5, 5.4, 5.5, 5.8, 5.1, 5.7, 5.0, 5.0, 5.2, 5.2, 5.5, 5.1, 5.3, 5.4, 5.2, 5.0, 5.8, 5.8, 5.1, 5.1, 5.1, 5.0, 5.5, 5.2, 5.3, 5.3, 5.3, 6.9, 6.4, 6.4, 5.5, 6.1, 5.5, 5.7, 5.1, 5.2, 5.2, 5.1, 5.1, 5.2], "note": {"dates": ["2025-12-13", "2025-12-19", "2025-12-20", "2025-12-21", "2025-12-22"], "title": "Декабрь 2025: после Challenge", "text": "13 декабря прошёл Tudor Nazaré Big Wave Challenge. Из-за отключения электричества его остановили после первого раунда. Победили Лукас Шианка (23,60 из 30) и Жюстин Дюпон — её четвёртый титул. Среди команд выиграли Ник фон Рупп и Клеман Розейро. Через неделю, 19–22 декабря, буй записал ещё один гигантский массив.", "riders": ["Lucas Chianca", "Nic von Rupp", "Clément Roseyro", "Pedro Scooby", "Justine Dupont"], "links": [{"label": "Результаты Challenge (Swellnet)", "url": "https://www.swellnet.com/news/form-guide/2025/12/14/nic-von-rupp-clement-roseyro-justine-dupont-and-lucas-chianca-win-nazar%C3%A9"}, {"label": "Ник фон Рупп побеждает — видео (A Bola)", "url": "https://www.abola.pt/noticias/portugues-nic-von-rupp-vence-nas-ondas-gigantes-da-nazare-video-2025121320320172138"}, {"label": "Обзор Red Bull, 33 минуты", "url": "https://www.redbull.com/int-en/nazare-big-wave-challenge-recap"}, {"label": "Искать ролики на YouTube", "url": "https://www.youtube.com/results?search_query=Tudor+Nazar%C3%A9+Big+Wave+Challenge+2025"}], "en": {"title": "December 2025: after the Challenge", "text": "The Tudor Nazaré Big Wave Challenge ran on 13 December. A power cut stopped it after the first round. Lucas Chianca (23.60 out of 30) and Justine Dupont won, her fourth title. Nic von Rupp and Clément Roseyro took the team event. A week later, on 19–22 December, the buoy recorded another giant swell.", "labels": ["Challenge results (Swellnet)", "Nic von Rupp wins: video (A Bola)", "Red Bull recap, 33 minutes", "Search YouTube for videos"]}, "pt": {"title": "Dezembro de 2025: depois do Challenge", "text": "O Tudor Nazaré Big Wave Challenge realizou-se a 13 de dezembro. Uma falha de energia parou-o após a primeira ronda. Venceram Lucas Chianca (23,60 em 30) e Justine Dupont, o seu quarto título. Por equipas ganharam Nic von Rupp e Clément Roseyro. Uma semana depois, de 19 a 22 de dezembro, a boia registou outra ondulação gigante.", "labels": ["Resultados do Challenge (Swellnet)", "Nic von Rupp vence: vídeo (A Bola)", "Resumo da Red Bull, 33 minutos", "Procurar vídeos no YouTube"]}}}]};</script>
+<div id="fail" class="hide" role="alert"><h2 id="failT"></h2><p id="failP"></p><button id="failB"></button></div>
+<script>
+/* Three languages. The Russian text is the key; the values are [English, European Portuguese]. {0},{1}… are filled in by TR(). */
+(function(){
+const D={
+// menu
+'фильм о большой волне':['a film about a big wave','um filme sobre uma onda gigante'],
+'Praia do Norte, Португалия':['Praia do Norte, Portugal','Praia do Norte, Portugal'],
+'Смотрю прогноз океана…':['Reading the ocean forecast…','A ler a previsão do oceano…'],
+'Тело':['Body','Corpo'],
+'телефон на подставке или веб-камера следит за вами целиком':['prop up your phone or use a webcam: it follows your whole body','telemóvel apoiado ou webcam: segue o seu corpo inteiro'],
+'Руль':['Steer','Volante'],
+'поворачивайте телефон в руках':['turn the phone in your hands','rode o telemóvel nas mãos'],
+'Клавиатура':['Keyboard','Teclado'],
+'← → поворот, ↓ присесть':['← → turn, ↓ crouch','← → virar, ↓ agachar'],
+'Пальцы':['Fingers','Dedos'],'Клавиши':['Keys','Teclas'],'Поехали':['Ride','Vamos'],
+'палец слева — вверх, справа — вниз, оба — присесть':['left side: up, right side: down, both: crouch','esquerda: subir, direita: descer, ambos: agachar'],
+'← вверх, → вниз, ↓ присесть':['← up, → down, ↓ crouch','← subir, → descer, ↓ agachar'],
+'Едет':['Rider','Surfista'],'Зé Бигоде':['Zé Bigode','Zé Bigode'],'Робот N-74':['Robot N-74','Robô N-74'],'Свой герой':['You','Você'],
+'Имя':['Name','Nome'],'ваше имя в журнале':['your name in the log','o seu nome no registo'],
+'Райдер и имя':['Rider and name','Surfista e nome'],
+'Архив гигантов — тренировка':['Archive of giants: training','Arquivo de gigantes: treino'],
+'Сообщить, когда придёт волна':['Tell me when the wave comes','Avisar quando a onda chegar'],
+'Выбрать другую волну':['Choose another wave','Escolher outra onda'],
+'Архив: {0} — сменить':['Archive: {0} (change)','Arquivo: {0} (mudar)'],
+'Выйти на живую волну':['Ride the live ocean','Surfar o mar ao vivo'],
+'Позвать друга':['Invite a friend','Convidar um amigo'],
+'Последний заезд: {0}':['Last ride: {0}','Última onda: {0}'],
+'Рекорд:':['Best:','Recorde:'],'живые камеры Praia do Norte':['live cameras at Praia do Norte','câmaras ao vivo da Praia do Norte'],
+'· Буй:':['· Buoy:','· Boia:'],'· Прогноз:':['· Forecast:','· Previsão:'],'(CC BY 4.0)':['(CC BY 4.0)','(CC BY 4.0)'],
+'Меню':['Menu','Menu'],
+// forecast
+'Каньон проснулся: волна {0} м · симуляция':['The canyon is awake: {0} m wave · simulation','O canhão acordou: onda de {0} m · simulação'],
+'Тестовый режим.':['Test mode.','Modo de teste.'],
+'Письмо Nazaré Waves: {0}.':['Nazaré Waves email: {0}.','Email da Nazaré Waves: {0}.'],
+'Размер волны — по живому бую.':['Wave size comes from the live buoy.','O tamanho da onda vem da boia, ao vivo.'],
+'Размер волны — по модели океана.':['Wave size comes from the ocean model.','O tamanho da onda vem do modelo oceânico.'],
+'Буксир ждёт до {0} по вашему времени. Пока светло — плёнке нужен свет.':['The jet ski waits until {0} your time. Daylight only: film needs light.','A mota de água espera até às {0}, hora local. Só de dia: a película precisa de luz.'],
+'Океан спит: сейчас около {0} м':['The ocean is asleep: about {0} m now','O oceano dorme: cerca de {0} m agora'],
+'Следующее окно: {0} ({1}) — до {2} м':['Nazaré opens {0} ({1}), up to {2} m','A Nazaré abre {0} ({1}), até {2} m'],
+'через {0} ч':['in {0} h','daqui a {0} h'],'через {0} дн.':['in {0} days','daqui a {0} dias'],
+'(по письму Nazaré Waves)':['(from the Nazaré Waves email)','(do email da Nazaré Waves)'],
+'В ближайшие 7 дней большой волны не видно. Ждём свелл из Атлантики.':['No giant wave in the next 7 days. We wait for the Atlantic.','Sem ondas gigantes nos próximos 7 dias. Esperamos pelo Atlântico.'],
+'Шторм у Назаре':['Storm at Nazaré','Tempestade na Nazaré'],'Море, прогноз':['Sea, forecast','Mar, previsão'],'значительная высота до {0} м':['significant height up to {0} m','altura significativa até {0} m'],
+'Пик':['Peak','Pico'],'Живая волна':['Live wave','Onda ao vivo'],'открыта до {0}':['open until {0}','aberta até às {0}'],'откроется {0} ({1})':['opens {0} ({1})','abre {0} ({1})'],
+'Волна в игре':['Wave in the game','Onda no jogo'],'симуляция':['simulation','simulação'],'Волна в игре по дням, симуляция':['Wave in the game by day, simulation','Onda no jogo por dia, simulação'],
+'Источник:':['Source:','Fonte:'],'Обновлено: {0}':['Updated: {0}','Atualizado: {0}'],'меньше часа назад':['less than an hour ago','há menos de uma hora'],'{0} ч назад':['{0} h ago','há {0} h'],
+'Время местное. Не для выхода в море.':['Your local time. Not for use at sea.','Hora local. Não usar para navegar.'],'Назаре откроется {0} ({1}).':['Nazaré opens {0} ({1}).','A Nazaré abre {0} ({1}).'],
+'Часы':['Watch','Relógio'],'рука с Apple Watch ведёт доску':['the arm with your Apple Watch steers the board','o braço com o Apple Watch guia a prancha'],
+'руку выше':['arm up','braço acima'],'руку ниже':['arm down','braço abaixo'],'поверните кулак':['twist your fist','rode o punho'],
+'Вытяните руку с часами':['Stretch out the arm with the watch','Estique o braço com o relógio'],
+'Рука в сторону, вровень с плечом, как на доске. Рука выше — вверх по волне, ниже — вниз. Поверните кулак или коснитесь экрана — присесть. Часы вибрируют, когда пена близко.':['Arm out to the side, level with the shoulder, as on a board. Raise it to go up the wave, lower it to go down. Twist your fist or touch the screen to crouch. The watch vibrates when the foam is close.','Braço para o lado, à altura do ombro, como na prancha. Levante-o para subir a onda, baixe-o para descer. Rode o punho ou toque no ecrã para agachar. O relógio vibra quando a espuma está perto.'],
+'Часы молчат. Откройте NAZARÉ на Apple Watch и нажмите «Старт».':['The watch is silent. Open NAZARÉ on the Apple Watch and tap Start.','O relógio não responde. Abra NAZARÉ no Apple Watch e toque em Start.'],
+'поднимите и опустите руку':['raise and lower your arm','levante e baixe o braço'],'связь {0} мс':['delay {0} ms','atraso {0} ms'],'пульс {0}':['pulse {0}','pulso {0}'],'держите руку ровно… {0}%':['keep your arm still… {0}%','mantenha o braço quieto… {0}%'],
+'часы молчат':['watch silent','relógio em silêncio'],'часы':['watch','relógio'],'Пульс до {0}.':['Pulse up to {0}.','Pulso até {0}.'],'пульс до {0}':['pulse up to {0}','pulso até {0}'],
+'Руки вверх!':['Arms up!','Braços no ar!'],'КЛЕЙМ':['CLAIM','CLAIM'],'Пропустить':['Skip','Saltar'],
+'← и → по очереди — гребите. Чаще одной рукой — поворот в её сторону.':['← and → in turn to swim. More strokes on one side turn you that way.','← e → alternados para nadar. Mais braçadas de um lado viram para esse lado.'],
+'Касайтесь слева и справа по очереди — гребите. Чаще одной стороной — поворот туда.':['Tap left and right in turn to swim. More taps on one side turn you that way.','Toque à esquerda e à direita alternadamente para nadar. Mais toques de um lado viram para lá.'],
+'Гребите руками, как кролем: левой, правой. Чаще одной — поворот в её сторону.':['Swim with your arms, crawl style: left, right. More strokes with one arm turn you that way.','Nade com os braços, estilo crol: esquerdo, direito. Mais braçadas de um braço viram para esse lado.'],
+'Машите рукой с часами — гребите. К гидроциклу вас развернёт само.':['Swing the arm with the watch to swim. You will be turned towards the jet ski.','Balance o braço com o relógio para nadar. Será virado para a mota de água.'],
+'Касайтесь слева и справа по очереди — гребите.':['Tap left and right in turn to swim.','Toque à esquerda e à direita alternadamente para nadar.'],
+'Вторая волна держит под водой…':['The next wave holds you down…','A onda seguinte prende-o debaixo de água…'],'Под пеной… держитесь':['Under the foam… hold on','Debaixo da espuma… aguente'],
+'Гидроцикл: {0} м':['Jet ski: {0} m','Mota de água: {0} m'],'Следующая волна через {0} с':['Next wave in {0} s','Próxima onda em {0} s'],
+'Руки вверх — хватайтесь за сани!':['Arms up, grab the sled!','Braços no ar, agarre o trenó!'],'Держитесь!':['Hold on!','Aguente!'],
+'до гидроцикла {0} с':['to the jet ski {0} s','até à mota {0} s'],'До гидроцикла: {0} с.':['To the jet ski: {0} s.','Até à mota de água: {0} s.'],
+'Нет связи с прогнозом':['No connection to the forecast','Sem ligação à previsão'],
+'Без реального прогноза буксир не выходит. Проверьте интернет.':['Without a real forecast the jet ski stays ashore. Check your connection.','Sem previsão real a mota de água não sai. Verifique a internet.'],
+'Тренировка: волна {0} м · симуляция':['Training: {0} m wave · simulation','Treino: onda de {0} m · simulação'],
+'Назаре открыт прямо сейчас.':['Nazaré is open right now.','A Nazaré está aberta agora.'],
+'Друг набрал {0} на этой волне. Сможете больше?':['Your friend scored {0} on this wave. Can you beat it?','Um amigo fez {0} nesta onda. Consegue mais?'],
+'Письмо Nazaré Waves, {0}.':['Nazaré Waves email, {0}.','Email da Nazaré Waves, {0}.'],
+'Райдеры в воде прямо сейчас.':['Surfers are in the water right now.','Há surfistas na água agora.'],
+'В письмах упомянуты: {0}.':['Mentioned in the emails: {0}.','Mencionados nos emails: {0}.'],
+'Буй у каньона, {0}:':['Buoy by the canyon, {0}:','Boia junto ao canhão, {0}:'],
+'Модель океана, {0}:':['Ocean model, {0}:','Modelo oceânico, {0}:'],
+'волна {0} м':['sea {0} m','mar {0} m'],'макс {0}':['max {0}','máx {0}'],'период {0} с':['period {0} s','período {0} s'],'с {0}':['from {0}','de {0}'],
+'ветер':['wind','vento'],'{0} км/ч':['{0} km/h','{0} km/h'],'порывы {0}':['gusts {0}','rajadas {0}'],
+'Точность высокая: свежий замер буя.':['Confidence: high, fresh buoy reading.','Confiança: alta, leitura recente da boia.'],
+'Точность средняя: модель, без буя.':['Confidence: medium, model only, no buoy.','Confiança: média, só modelo, sem boia.'],
+'Точность низкая: замеру буя {0} ч.':['Confidence: low, the buoy reading is {0} h old.','Confiança: baixa, a leitura da boia tem {0} h.'],
+'С':['N','N'],'СВ':['NE','NE'],'В':['E','E'],'ЮВ':['SE','SE'],'Ю':['S','S'],'ЮЗ':['SW','SO'],'З':['W','O'],'СЗ':['NW','NO'],
+'{0} м':['{0} m','{0} m'],
+'Каньон проснулся: волна около {0} м. Буксир ждёт.':['The canyon is awake: waves around {0} m. The jet ski is waiting.','O canhão acordou: ondas de cerca de {0} m. A mota de água espera.'],
+'Сообщу, пока эта страница открыта. Проверяю прогноз каждые 10 минут.':['I will tell you while this page is open. I check the forecast every 10 minutes.','Aviso enquanto esta página estiver aberta. Verifico a previsão a cada 10 minutos.'],
+'Браузер не разрешил уведомления.':['The browser did not allow notifications.','O navegador não permitiu notificações.'],
+'Этот браузер не умеет уведомления.':['This browser has no notifications.','Este navegador não tem notificações.'],
+// archive
+'записи буя у каньона за последний год':['a year of records from the buoy by the canyon','um ano de registos da boia junto ao canhão'],
+'Архив гигантов':['Archive of giants','Arquivo de gigantes'],
+'Тренируйтесь на прошлых массивах. Данные о море — с буя, как было в тот день. Высота волны в игре — симуляция по этим данным.':['Train on past swells. The sea data comes from the buoy, as it was that day. The wave height in the game is a simulation based on it.','Treine em ondulações passadas. Os dados do mar vêm da boia, como nesse dia. A altura da onda no jogo é uma simulação baseada neles.'],
+'Тренироваться на этой волне':['Train on this wave','Treinar nesta onda'],'Назад':['Back','Voltar'],
+'Читаю записи буя…':['Reading the buoy records…','A ler os registos da boia…'],
+'Архив буя сейчас недоступен. Проверьте интернет и что игра открыта через play.command.':['The buoy archive is unavailable. Check your connection, and that the game was opened with play.command.','O arquivo da boia está indisponível. Verifique a internet e se o jogo foi aberto com play.command.'],
+'никто ещё не катался':['nobody has ridden it yet','ainda ninguém a surfou'],
+'до {0} м':['up to {0} m','até {0} m'],'{0} с':['{0} s','{0} s'],
+'Массив {0}':['Swell of {0}','Ondulação de {0}'],
+'Буй: пик {0} в {1} — значительная высота {2} м':['Buoy: peak {0} at {1}, significant height {2} m','Boia: pico {0} às {1}, altura significativa {2} m'],
+'максимальная {0} м':['maximum {0} m','máxima {0} m'],
+'Волна в игре — около {0} м, симуляция.':['Wave in the game: about {0} m, simulation.','Onda no jogo: cerca de {0} m, simulação.'],'в игре {0} м':['in game {0} m','no jogo {0} m'],
+'Гигантские волны шли {0} ч.':['Giant waves lasted {0} h.','As ondas gigantes duraram {0} h.'],
+'В воде:':['In the water:','Na água:'],
+'Искать ролики этого дня на YouTube':['Look for videos of that day on YouTube','Procurar vídeos desse dia no YouTube'],
+'Журнал этого массива':['Log of this swell','Registo desta ondulação'],
+'Журнал этого массива пуст — будьте первым.':['This swell’s log is empty. Be the first.','O registo desta ondulação está vazio. Seja o primeiro.'],
+'Тренировка: массив {0} — волна около {1} м, период {2} с. Результат пойдёт в журнал этого массива. Выберите управление.':['Training: swell of {0}, wave around {1} m, period {2} s. The result goes into this swell’s log. Choose your controls.','Treino: ondulação de {0}, onda de cerca de {1} m, período {2} s. O resultado fica no registo desta ondulação. Escolha os comandos.'],
+// hero
+'Снимитесь в полный рост лицом к камере или выберите готовое фото. Лицо, причёска, одежда и телосложение перейдут на райдера.':['Take a full-length photo facing the camera, or pick one. Your face, hair, clothes and build go onto the rider.','Tire uma foto de corpo inteiro virado para a câmara, ou escolha uma. Rosto, cabelo, roupa e físico passam para o surfista.'],
+'Сфотографироваться':['Take a photo','Tirar foto'],'Выбрать фото':['Choose a photo','Escolher foto'],'длинные волосы':['long hair','cabelo comprido'],
+'Стереть героя':['Erase hero','Apagar herói'],'Готово':['Done','Pronto'],
+'Фото обрабатывается на этом устройстве и никуда не отправляется. Здесь же хранятся только маленькие вырезки лица и одежды.':['The photo is processed on this device and never sent anywhere. Only small cut-outs of the face and clothes are kept, here.','A foto é processada neste dispositivo e não é enviada. Só ficam aqui guardados pequenos recortes do rosto e da roupa.'],
+'Герой готов, но браузер не дал его сохранить: он проживёт до закрытия страницы.':['Your hero is ready, but the browser would not save it: it lasts until you close the page.','O herói está pronto, mas o navegador não o guardou: dura até fechar a página.'],
+'Это фото не открылось. Попробуйте JPG или PNG.':['That photo did not open. Try a JPG or PNG.','A foto não abriu. Experimente JPG ou PNG.'],
+'Включаю камеру…':['Starting the camera…','A ligar a câmara…'],
+'Отойдите, чтобы попасть в кадр целиком. Руки чуть в стороны.':['Step back until all of you is in frame. Arms slightly out.','Afaste-se até caber todo na imagem. Braços ligeiramente abertos.'],
+'Камера недоступна. Выберите готовое фото.':['No camera. Choose a photo instead.','Sem câmara. Escolha uma foto.'],
+'Проявляю снимок…':['Developing the picture…','A revelar a foto…'],
+'Не нашёл человека на фото. Нужен снимок лицом к камере, при хорошем свете.':['No person found in the photo. It needs to face the camera, in good light.','Não encontrei ninguém na foto. Tem de estar virado para a câmara, com boa luz.'],
+'Готово. Это вы на волне.':['Done. That is you on the wave.','Pronto. É você na onda.'],
+'Готово, но ноги не попали в кадр: низ одежды я додумал. Можно переснять в полный рост.':['Done, but your legs were out of frame, so the lower half is a guess. You can retake it full length.','Pronto, mas as pernas ficaram fora: a parte de baixo é um palpite. Pode repetir de corpo inteiro.'],
+// body calibration
+'Загружаю модель позы (около 10 МБ)…':['Loading body tracking (about 10 MB)…','A carregar a deteção do corpo (cerca de 10 MB)…'],
+'Встаньте прямо':['Stand straight','Fique direito'],'Встаньте на доску':['Step onto the board','Suba para a prancha'],
+'Чувствительность':['Sensitivity','Sensibilidade'],'Поменять лево/право':['Swap left/right','Trocar esquerda/direita'],'Записать нейтраль':['Set neutral','Gravar posição neutra'],'Старт':['Start','Começar'],
+'Наклон и присед':['Lean and crouch','Inclinação e agachamento'],
+'Видео остаётся на вашем устройстве.':['The video stays on your device.','O vídeo fica no seu dispositivo.'],
+'Поставьте телефон горизонтально на полку или стул, отойдите на 2–3 шага, чтобы в кадре были ноги. Стойте лицом к камере или боком, как на доске. Корпус влево — вверх по волне, вправо — вниз. Присел и резко выпрямился — пампинг, доска разгоняется. Обе руки вверх — старт.':['Stand the phone sideways on a shelf or chair and step back 2–3 paces so your feet are in frame. Face the camera or stand side-on, as on a board. Lean left to climb the wave, right to go down. Crouch and spring up to pump for speed. Both hands up to start.','Ponha o telemóvel na horizontal numa prateleira ou cadeira e afaste-se 2–3 passos para se verem os pés. Fique de frente ou de lado, como na prancha. Corpo à esquerda sobe a onda, à direita desce. Agache e levante-se depressa para ganhar velocidade. Mãos no ar para começar.'],
+'Держите телефон как руль':['Hold the phone like a wheel','Segure o telemóvel como um volante'],
+'Ровно, экраном к себе. Поворот по часовой — нос доски вниз, против — вверх. Палец на экране — присесть.':['Level, screen towards you. Clockwise points the nose down, anticlockwise up. Touch the screen to crouch.','Direito, ecrã virado para si. Para a direita o bico desce, para a esquerda sobe. Toque no ecrã para agachar.'],
+'Камера не включилась. Разрешите её для этой страницы. Если открыли из WhatsApp, откройте ссылку в Safari или Chrome.':['The camera did not start. Allow it for this page. If you came from WhatsApp, open the link in Safari or Chrome.','A câmara não ligou. Autorize-a para esta página. Se veio do WhatsApp, abra a ligação no Safari ou no Chrome.'],
+'Камера недоступна. На Mac откройте игру через play.command, на телефоне — по https-адресу, который он показывает, и разрешите камеру.':['No camera. On a Mac open the game with play.command; on a phone use the https address it shows, and allow the camera.','Sem câmara. No Mac abra o jogo com play.command; no telemóvel use o endereço https que ele mostra e autorize a câmara.'],
+'Датчики телефона недоступны: нужен адрес https. Играйте касаниями: левая/правая половина экрана.':['Phone sensors are unavailable: an https address is needed. Play by touch: left and right half of the screen.','Sensores indisponíveis: é preciso um endereço https. Jogue com toques: metade esquerda e direita do ecrã.'],
+'не вижу вас — встаньте в кадр целиком':['I can’t see you: get all of you in frame','não o vejo: entre todo na imagem'],
+'отойдите дальше — ноги должны быть в кадре, иначе присед читается по плечам':['step further back: with feet out of frame, crouching is read from the shoulders','afaste-se mais: sem os pés na imagem, o agachamento lê-se pelos ombros'],
+'стойте ровно, как на доске… {0}%':['stand still, as on a board… {0}%','fique quieto, como na prancha… {0}%'],
+'нейтраль записана — теперь наклонитесь влево и вправо':['neutral saved: now lean left and right','posição neutra gravada: incline-se para os dois lados'],
+'наклон корпуса — поворот · присел и выпрямился — разгон · руки вверх — старт':['lean to turn · crouch and rise for speed · hands up to start','incline para virar · agache e suba para acelerar · mãos no ar para começar'],
+'◀ вверх по волне':['◀ up the wave','◀ subir a onda'],'вниз ▶':['down ▶','descer ▶'],'присед':['crouch','agachar'],'пампинг!':['pumping!','impulso!'],
+'руки вверх — поехали!':['hands up: go!','mãos no ar: vamos!'],'отойдите — нужны ноги в кадре':['step back: feet in frame','afaste-se: pés na imagem'],'не вижу вас — отойдите':['can’t see you: step back','não o vejo: afaste-se'],
+// ride
+'стена':['the wall','a parede'],'бочка':['the barrel','o tubo'],'двойной вал':['double swell','onda dupla'],'клин':['the wedge','a cunha'],'рыхлая':['the crumbler','a desfeita'],
+'рассвет':['dawn','amanhecer'],'солнце':['sun','sol'],'пасмурно':['overcast','nublado'],'шторм':['storm','tempestade'],'закат':['dusk','pôr do sol'],
+'корпус влево':['lean left','corpo à esquerda'],'корпус вправо':['lean right','corpo à direita'],'присядьте':['crouch','agache'],
+'поверните влево':['turn left','rode à esquerda'],'поверните вправо':['turn right','rode à direita'],'палец на экран':['touch the screen','toque no ecrã'],
+'палец слева':['touch left','toque à esquerda'],'палец справа':['touch right','toque à direita'],'оба пальца':['both thumbs','dois dedos'],
+'Волна {0}: {1} · {2}':['Wave {0}: {1} · {2}','Onda {0}: {1} · {2}'],
+'Буксир заводит на вал':['The jet ski tows you onto the swell','A mota de água leva-o para a onda'],'Трос отпущен':['Rope released','Cabo largado'],
+'Сброс':['The drop','A descida'],'Нос! {0}':['Nose! {0}','O bico! {0}'],'Держитесь ниже: {0}':['Stay low: {0}','Mantenha-se baixo: {0}'],
+'СБРОС · {0} М':['THE DROP · {0} M','DESCIDA · {0} M'],
+'Поворот от подошвы: {0}':['Turn at the bottom: {0}','Vire na base: {0}'],
+'Труба. Держите линию':['In the barrel. Hold your line','No tubo. Mantenha a linha'],'Губа накрывает':['The lip is coming over','O lip está a cobrir'],
+'Губа падает. Выше: {0}':['The lip is falling. Higher: {0}','O lip cai. Mais alto: {0}'],'Ниже: {0}':['Lower: {0}','Mais baixo: {0}'],
+'Пена! {0} и разгон':['Whitewater! {0} and speed up','Espuma! {0} e acelere'],'Пена! {0}, скорость':['Whitewater! {0}, speed','Espuma! {0}, velocidade'],
+'Секция рушится — уходите вперёд':['The section is closing out: get ahead','A secção fecha: fuja para a frente'],
+'Второй вал догнал первый — стена растёт':['A second swell joins the first: the wall grows','A segunda ondulação junta-se: a parede cresce'],
+'Выплюнуло':['Spat out','Cuspido do tubo'],'Канал. Дотяните':['The channel. Hold on','O canal. Aguente'],
+'ЭЙР':['AIR','AÉREO'],'ТРУБА':['BARREL','TUBO'],'БОТТОМ-ТЁРН':['BOTTOM TURN','BOTTOM TURN'],'ТОП-ТЁРН':['TOP TURN','TOP TURN'],'КАТБЭК':['CUTBACK','CUTBACK'],'КАНАЛ':['CHANNEL','CANAL'],
+'губа упала на голову':['the lip landed on you','o lip caiu-lhe em cima'],'пена догнала в воздухе':['the foam caught you in the air','a espuma apanhou-o no ar'],
+'нос ушёл под воду':['the nose went under','o bico enterrou-se'],'пена догнала':['the foam caught you','a espuma apanhou-o'],
+'не успел слететь — губа забрала с собой':['too late on the drop: the lip took you','tarde demais: o lip levou-o'],'накрыло губой':['the lip closed over you','o lip fechou-se'],
+'перевалился через гребень':['you went over the back','passou por cima da crista'],'доехал до канала':['made it to the channel','chegou ao canal'],
+'×{0} комбо':['×{0} combo','×{0} combo'],'до канала {0} м':['channel in {0} m','canal a {0} m'],'волна {0} · {1} м · симуляция':['wave {0} · {1} m · simulation','onda {0} · {1} m · simulação'],
+'пена в {0} м':['foam {0} m behind','espuma a {0} m'],'пена позади':['foam behind','espuma atrás'],
+'тело':['body','corpo'],'не вижу вас':['can’t see you','não o vejo'],'телефон':['phone','telemóvel'],'пальцы':['fingers','dedos'],'клавиши':['keys','teclas'],'руль':['steering','volante'],
+'ТРЕНИРОВКА · АРХИВ {0}':['TRAINING · ARCHIVE {0}','TREINO · ARQUIVO {0}'],'ЖИВОЙ ОКЕАН · {0}':['LIVE OCEAN · {0}','OCEANO AO VIVO · {0}'],
+'вверх по волне':['up the wave','subir a onda'],'вниз по волне':['down the wave','descer a onda'],'оба — присесть':['both: crouch','ambos: agachar'],'↓ — присесть':['↓ to crouch','↓ para agachar'],
+'Поделиться: {0}':['Share: {0}','Partilhar: {0}'],
+// map
+'К А Н Ь О Н   Н А З А Р Е':['N A Z A R É   C A N Y O N','C A N H Ã O   D A   N A Z A R É'],
+'500 м':['500 m','500 m'],'канал':['channel','canal'],'до маяка {0} м':['lighthouse {0} m','farol {0} m'],
+'волна {0} м · пена {1} м позади':['wave {0} m · foam {1} m behind','onda {0} m · espuma a {1} m'],
+// result
+'очки':['points','pontos'],'волн':['waves','ondas'],'рекорд':['best','recorde'],
+'Ещё волна':['Another wave','Outra onda'],'В меню':['Menu','Menu'],'Поделиться':['Share','Partilhar'],'Сохранить картинку':['Save picture','Guardar imagem'],
+'Окно закрылось — океан снова спит.':['The window has closed: the ocean sleeps again.','A janela fechou: o oceano volta a dormir.'],
+'Тренировка на архивном массиве.':['Training on an archive swell.','Treino numa ondulação de arquivo.'],
+'Обе руки вверх — ещё волна.':['Both hands up for another wave.','Mãos no ar para outra onda.'],'Enter — ещё волна.':['Enter for another wave.','Enter para outra onda.'],
+'Живой океан, {0}.':['Live ocean, {0}.','Oceano ao vivo, {0}.'],
+'Аноним':['Anonymous','Anónimo'],
+'{0} — {1} очков, волн: {2}, симуляция волны {3} м':['{0}: {1} points, waves: {2}, simulated {3} m wave','{0}: {1} pontos, ondas: {2}, onda simulada de {3} m'],
+'Журнал массива {0}':['Log of the swell of {0}','Registo da ondulação de {0}'],'Журнал заездов, {0}':['Ride log, {0}','Registo de ondas, {0}'],
+'Сегодня в воде: {0}':['In the water today: {0}','Na água hoje: {0}'],'Лучшие заезды прошлых свеллов':['Best rides of past swells','Melhores ondas de ondulações passadas'],
+'Мой заезд в игре NAZARÉ: симуляция волны {0} м, {1} очков. Сможешь больше?':['My ride in NAZARÉ, the game: a simulated {0} m wave, {1} points. Can you beat it?','A minha onda no jogo NAZARÉ: {0} m simulados, {1} pontos. Consegues mais?'],
+'Прокатись на гигантской волне в Назаре. Прямо в браузере, без установки.':['Ride a giant wave at Nazaré. In the browser, nothing to install.','Surfa uma onda gigante na Nazaré. No navegador, sem instalar nada.'],
+'Ссылка скопирована.':['Link copied.','Ligação copiada.'],'Скопируйте ссылку: {0}':['Copy this link: {0}','Copie esta ligação: {0}'],
+'ТРЕНИРОВКА':['TRAINING','TREINO'],'ЖИВОЙ ОКЕАН':['LIVE OCEAN','OCEANO AO VIVO'],'ВОЛНА {0} М · СИМУЛЯЦИЯ':['{0} M WAVE · SIMULATION','ONDA DE {0} M · SIMULAÇÃO'],
+// system
+'Поверните телефон горизонтально — плёнка широкая.':['Turn your phone sideways: the film is wide.','Vire o telemóvel: o filme é largo.'],
+'Этот браузер не может показать игру':['This browser can’t show the game','Este navegador não consegue mostrar o jogo'],
+'Игре нужна 3D-графика (WebGL), а здесь она выключена или не поддерживается. Откройте ссылку в свежем Safari или Chrome. На компьютере проверьте, что в настройках браузера включено аппаратное ускорение.':['The game needs 3D graphics (WebGL), and here it is off or not supported. Open the link in an up-to-date Safari or Chrome. On a computer, check that hardware acceleration is on in the browser settings.','O jogo precisa de gráficos 3D (WebGL), que aqui estão desligados ou não são suportados. Abra a ligação num Safari ou Chrome atualizado. No computador, confirme que a aceleração por hardware está ligada nas definições do navegador.'],
+'Плёнка застряла':['The film got stuck','O filme encravou'],
+'Игра не загрузилась. Проверьте интернет и откройте страницу ещё раз.':['The game did not load. Check your connection and open the page again.','O jogo não carregou. Verifique a internet e abra a página outra vez.'],
+'Графика остановилась: устройству не хватило памяти. Откройте страницу ещё раз.':['The graphics stopped: the device ran out of memory. Open the page again.','Os gráficos pararam: faltou memória ao dispositivo. Abra a página outra vez.'],
+'Открыть ещё раз':['Try again','Tentar outra vez'],
+};
+let L='en';
+try{const q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('nazare.lang'),ok=x=>x==='ru'||x==='en'||x==='pt';
+ if(ok(q))L=q;else if(ok(s))L=s;else for(const n of navigator.languages||[navigator.language]){const c=String(n).slice(0,2).toLowerCase();if(ok(c)){L=c;break}}}catch(e){}
+const miss=window.NZ_MISSING=new Set();
+window.NZ_DICT=D;window.LANG=L;
+window.TR=function(s,...a){let r=s;if(window.LANG!=='ru'){const v=D[s];if(v)r=v[window.LANG==='pt'?1:0];else if(/[А-Яа-яё]/.test(s))miss.add(s)}
+ return a.length?r.replace(/\{(\d)\}/g,(m,i)=>a[i]??''):r};
+const cyr=/[А-Яа-яёé·(]/;let nodes=null;
+/* page text: remember every original once, then swap it in place */
+window.applyLang=function(l){if(l){window.LANG=l;try{localStorage.setItem('nazare.lang',l)}catch(e){}}
+ if(!nodes){nodes=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode,k=n.nodeValue.trim();if(D[k]&&!/SCRIPT|STYLE/.test(n.parentNode.nodeName))nodes.push([n,k,n.nodeValue])}
+  for(const at of['placeholder','aria-label'])document.querySelectorAll(`[${at}]`).forEach(e=>{const k=e.getAttribute(at);if(D[k])nodes.push([e,k,at])})}
+ for(const[n,k,o]of nodes)if(n.nodeType===3)n.nodeValue=o.replace(k,TR(k));else n.setAttribute(o,TR(k));
+ document.documentElement.lang=window.LANG;
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===window.LANG))};
+})();
+</script>
+<script>
+/* Anonymous play statistics. No cookies, no names, no person or device identifier: each page load gets a random
+   number that is forgotten when the page closes, and the device itself only remembers the date of its first visit. */
+(function(){
+var C=window.NZ_SHARE||{},local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+var URL_=C.events||(!window.NZ_SHARE||local?'/api/events':''),KEY=C.eventsKey||'';
+if(navigator.globalPrivacyControl||/[?&]notrack\b/.test(location.search))URL_='';
+var ls=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+var day=new Date().toISOString().slice(0,10),first=ls('nazare.fv'),q=new URLSearchParams(location.search),cut=function(x){return String(x||'').slice(0,40)};
+if(!first){first=day;ls('nazare.fv',day)}
+var newDay=ls('nazare.lv')!==day;ls('nazare.lv',day);
+var base={sid:Math.random().toString(36).slice(2,12),dn:Math.max(0,Math.round((Date.parse(day)-Date.parse(first))/864e5)),dev:matchMedia('(pointer:coarse)').matches?'touch':'desktop',
+ src:cut(q.get('utm_source')),med:cut(q.get('utm_medium')),camp:cut(q.get('utm_campaign')),ref:''};
+try{var r=document.referrer&&new URL(document.referrer).hostname;if(r&&r!==location.hostname)base.ref=cut(r)}catch(e){}
+var Q=[],T=0;
+function flush(){clearTimeout(T);T=0;if(!Q.length||!URL_)return;var b=JSON.stringify(Q.splice(0,30)),h={'Content-Type':'application/json'};if(KEY){h.apikey=KEY;h.Prefer='return=minimal'}
+ try{fetch(URL_,{method:'POST',headers:h,body:b,keepalive:true}).catch(function(){})}catch(e){}}
+window.nzTrack=function(e,p){if(!URL_)return;Q.push(Object.assign({e:e,t:new Date().toISOString(),lang:window.LANG||''},base,{p:p||{}}));if(Q.length>=10)flush();else if(!T)T=setTimeout(flush,1500)};
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush()});
+addEventListener('error',function(e){if(e.message&&window.nzErr!==e.message){window.nzErr=e.message;nzTrack('js_error',{m:String(e.message).slice(0,120),l:e.lineno||0})}});
+nzTrack('landing_opened',{u:newDay?1:0});
+})();
+</script>
+<script>
+/* plain script, runs even where the game cannot: says what is wrong instead of a black screen */
+window.nzFail=function(why){if(window.NZ_FAILED)return;window.NZ_FAILED=why;var t={webgl:['Этот браузер не может показать игру','Игре нужна 3D-графика (WebGL), а здесь она выключена или не поддерживается. Откройте ссылку в свежем Safari или Chrome. На компьютере проверьте, что в настройках браузера включено аппаратное ускорение.'],
+ load:['Плёнка застряла','Игра не загрузилась. Проверьте интернет и откройте страницу ещё раз.'],lost:['Плёнка застряла','Графика остановилась: устройству не хватило памяти. Откройте страницу ещё раз.']}[why],tr=window.TR||function(x){return x};
+ document.getElementById('failT').textContent=tr(t[0]);document.getElementById('failP').textContent=tr(t[1]);var b=document.getElementById('failB');b.textContent=tr('Открыть ещё раз');b.onclick=function(){location.reload()};
+ document.getElementById('fail').classList.remove('hide');if(window.nzTrack)nzTrack('failed',{why:why})};
+(function(){try{applyLang()}catch(e){}var ok=false;try{var c=document.createElement('canvas'),g=c.getContext('webgl2')||c.getContext('webgl');ok=!!g;var x=g&&g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}catch(e){}
+ if(!ok||/[?&]nogl\b/.test(location.search)){nzFail('webgl');return}
+ addEventListener('error',function(e){var t=e.target,me=location.href.split(/[?#]/)[0];if(!window.NZ&&(t&&t.tagName==='SCRIPT'||(e.filename||'').split(/[?#]/)[0]===me))nzFail('load')},true);setTimeout(function(){if(!window.NZ)nzFail('load')},45000)})();
+</script>
 <script type="module">
-import * as THREE from 'three';
-{
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+if(!window.NZ_FAILED){
 const $=id=>document.getElementById(id);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const hash=n=>{n=Math.sin(n)*43758.5453;return n-Math.floor(n)};
 const noise1=x=>{const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return lerp(hash(i),hash(i+1),u)*2-1};
 const rnd=(a,b)=>a+Math.random()*(b-a);
+const LOC=()=>({ru:'ru-RU',en:'en-GB',pt:'pt-PT'})[LANG],nf=x=>Math.round(x).toLocaleString(LOC());
 const SHARE=window.NZ_SHARE||null; // the page for friends: archive swells built in, no server, fingers instead of camera
-const TEST=!SHARE&&location.hash==='#test';
+const LOCALH=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),NET=!SHARE||!!SHARE.net; // NET: the page may ask the outside world (claude.ai pages may not)
+const TEST=location.hash==='#test'&&(!SHARE||LOCALH);
 const MIN_FACE=10, X_CH=820, ASPECT=1.66;
+/* things used all over the file */
+const OKWHY='доехал до канала';let lastRes=null,runs=0,shotP=0;try{runs=+localStorage.getItem('nazare.runs')||0}catch(e){}
+const track=(e,p)=>window.nzTrack&&nzTrack(e,p),once=e=>{try{const k='nazare.ev.'+e;if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(x){}track(e)};
 let best=0; try{best=+localStorage.getItem('nazare.best')||0}catch(e){}
 
 /* ================= RENDERER ================= */
@@ -240,6 +529,7 @@ const frame=$('frame'), stage=$('stage');
 const renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:false,powerPreference:'high-performance'});
 const SMALL=innerWidth*innerHeight<450000,PRMAX=Math.min(devicePixelRatio||1,SMALL?1.7:1.25);let PR=Math.min(PRMAX,SMALL?1.3:1),PRcap=PRMAX;
 renderer.setPixelRatio(PR);
+$('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();nzFail('lost')});
 const scene=new THREE.Scene();
 const FOGD=0.0032, FOGC=0.60;
 scene.fog=new THREE.FogExp2(new THREE.Color().setRGB(FOGC,FOGC,FOGC,THREE.SRGBColorSpace),FOGD);
@@ -428,7 +718,7 @@ const ROBOT={shinF:matRW,shinB:matRW,thighF:matRW,thighB:matRW,torso:matRW,neck:
  kneeF:matRK,kneeB:matRK,hipF:matRK,hipB:matRK,pelv:matRK,chest:matRW,shF:matRK,shB:matRK,elF:matRK,elB:matRK,hdF:matRK,hdB:matRK,
  head:matRW,hairCap:matRK,stache:matRK,footF:matRK,footB:matRK,band:matRK};
 const HUMAN={};for(const k in body.userData)HUMAN[k]=body.userData[k].material;
-let CHAR='ze';try{CHAR=localStorage.getItem('nazare.char')||'ze'}catch(e){}
+let CHAR='bot';try{CHAR=localStorage.getItem('nazare.char')||'bot'}catch(e){}
 /* third rider: you. Tones, face and shirt come from one photo; everything stays on this device */
 let HERO=null;try{HERO=JSON.parse(localStorage.getItem('nazare.hero')||'null')}catch(e){}
 const planar=g=>{const q=g.clone(),P=q.attributes.position,U2=q.attributes.uv;for(let i=0;i<P.count;i++)U2.setXY(i,P.getX(i)*0.5+0.5,P.getY(i)*0.5+0.5);return q};
@@ -454,6 +744,7 @@ applyChar(CHAR);
 const _d=new THREE.Vector3();
 function setSeg(me,A,B){_d.subVectors(B,A);const L=_d.length()||1e-3;me.position.addVectors(A,B).multiplyScalar(.5);
  me.quaternion.setFromUnitVectors(WUP,_d.divideScalar(L));const r=me.userData.r;me.scale.set(r,L,r)}
+const ARM={f:0,b:0,tf:0,tb:0};
 function setPose(c,s,t){c=0.3+0.7*c;const V=(x,y,z)=>new THREE.Vector3(x,y,z),B=body.userData,sw=Math.sin(t*2.3)*0.03;
  const fa=V(0.36,0.11,0.02),ba=V(-0.36,0.11,0.02);
  const pel=V(0.02,0.92-0.24*c,0.02+0.05*c);
@@ -465,6 +756,8 @@ function setPose(c,s,t){c=0.3+0.7*c;const V=(x,y,z)=>new THREE.Vector3(x,y,z),B=
  // soul arch: front arm long and low toward the nose, back arm trailing, a little sway
  const ef=V(sf.x+0.27,sf.y-0.12+0.12*s+sw,sf.z+0.1),hfH=V(ef.x+0.26,ef.y-0.04+0.08*s,ef.z+0.05);
  const eb=V(sb.x-0.27,sb.y-0.08-0.12*s-sw,sb.z+0.08),hbH=V(eb.x-0.24,eb.y-0.1-0.06*s,eb.z+0.1);
+ if(ARM.f>0.01){ef.lerp(V(sf.x+0.07,sf.y+0.27,sf.z+0.03),ARM.f);hfH.lerp(V(sf.x+0.12,sf.y+0.55,sf.z+0.05),ARM.f)}
+ if(ARM.b>0.01){eb.lerp(V(sb.x-0.07,sb.y+0.27,sb.z+0.03),ARM.b);hbH.lerp(V(sb.x-0.12,sb.y+0.55,sb.z+0.05),ARM.b)}
  setSeg(B.shinF,fa,fk);setSeg(B.shinB,ba,bk);setSeg(B.thighF,fk,hf);setSeg(B.thighB,bk,hb);
  setSeg(B.torso,pel,ch);setSeg(B.neck,ch,hd);setSeg(B.uarmF,sf,ef);setSeg(B.uarmB,sb,eb);setSeg(B.farmF,ef,hfH);setSeg(B.farmB,eb,hbH);
  B.kneeF.position.copy(fk);B.kneeB.position.copy(bk);B.hipF.position.copy(hf);B.hipB.position.copy(hb);B.pelv.position.copy(pel);
@@ -477,20 +770,35 @@ function setPose(c,s,t){c=0.3+0.7*c;const V=(x,y,z)=>new THREE.Vector3(x,y,z),B=
  // long hair streaming back (−x), whipping with speed
  const spd=clamp(S.spd/30,0.2,1.3);let p=V(hd.x-0.08,hd.y+0.02,hd.z-0.03);
  for(let i=0;i<hair.length;i++){const q=V(p.x-0.07*spd-0.02,p.y-0.035+0.02*spd+0.025*Math.sin(t*14*spd+i*1.3),p.z-0.01+0.02*Math.sin(t*11+i));setSeg(hair[i],p,q);p=q}}
-// tow: a traditional Nazaré fishing boat with a high prow, and a fisherman in a stocking cap
-const ski=new THREE.Group();
-{const hs=new THREE.Shape();hs.moveTo(-2.6,0.6);hs.quadraticCurveTo(-2.4,0.0,-1.2,-0.05);hs.lineTo(1.6,-0.05);hs.quadraticCurveTo(2.7,0.1,3.0,1.6);hs.lineTo(2.75,1.65);hs.quadraticCurveTo(2.2,0.85,1.2,0.82);hs.lineTo(-2.3,0.8);hs.lineTo(-2.6,0.6);
- const hg=new THREE.ExtrudeGeometry(hs,{depth:1.5,bevelEnabled:true,bevelThickness:0.08,bevelSize:0.06,bevelSegments:2});hg.translate(0,0,-0.75);
- ski.add(new THREE.Mesh(hg,matS));
- const band=new THREE.Mesh(new THREE.BoxGeometry(4.2,0.14,1.66),matW);band.position.set(-0.4,0.62,0);ski.add(band);
- const eye=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),matW);eye.scale.set(1.6,1,0.3);for(const z of[0.82,-0.82]){const e=eye.clone();e.position.set(2.3,0.9,z);ski.add(e)}
- const mast=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.05,2.2,6),matWood);mast.position.set(0.4,1.9,0);ski.add(mast);
- const P=(a,b,r,m)=>ski.add(limb(a,b,r,m));
- P([-1.5,0.8,0.18],[-1.45,1.45,0.1],0.09,matS);P([-1.5,0.8,-0.18],[-1.45,1.45,-0.1],0.09,matS);
- P([-1.45,1.45,0],[-1.35,2.15,0],0.2,matM);P([-1.3,2.0,0.22],[-0.9,1.6,0.35],0.06,matSk);P([-1.3,2.0,-0.22],[-1.9,1.55,-0.3],0.06,matSk);
- const h=new THREE.Mesh(new THREE.SphereGeometry(0.15,10,8),matSk);h.position.set(-1.3,2.35,0);ski.add(h);
- const cap=new THREE.Mesh(new THREE.ConeGeometry(0.15,0.42,8),matS);cap.position.set(-1.38,2.58,0);cap.rotation.z=0.7;ski.add(cap);
- ski.scale.setScalar(1.25);scene.add(ski)}
+// tow: a jet ski. Hull and seat are lofted through cross-sections [x, half-width…]; the driver sits astride and looks ahead
+const ski=new THREE.Group(),skiMan=new THREE.Group();
+function loft(st,ring,mat){const P=[],n=ring(st[0]).length,q=(a,b,c)=>P.push(...a,...b,...c),R=st.map(ring);
+ for(let i=0;i<R.length-1;i++)for(let j=0;j<n;j++){const k=(j+1)%n,A=R[i][j],B=R[i+1][j],C=R[i+1][k],D=R[i][k];q(A,B,C);q(A,C,D)}
+ for(const[r,f]of[[R[0],1],[R[R.length-1],0]])for(let j=1;j<n-1;j++)f?q(r[0],r[j],r[j+1]):q(r[0],r[j+1],r[j]);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();return new THREE.Mesh(g,mat)}
+{const two=c=>{const m=c.clone();m.side=THREE.DoubleSide;return m},dark=two(matS),lite=two(matW),grey=two(matM);
+ // x, half width, keel, chine, gunwale
+ const H=[[-1.62,.52,.06,.14,.46],[-1.2,.58,0,.12,.48],[-.2,.6,0,.12,.5],[.6,.58,.02,.16,.56],[1.15,.46,.12,.28,.66],[1.6,.26,.36,.46,.76],[1.92,.05,.7,.73,.82]];
+ ski.add(loft(H,([x,w,k,c,g])=>[[x,k,0],[x,c,w*.86],[x,g,w],[x,g,-w],[x,c,-w*.86]],dark));
+ // upper deck: low footwells at the back, a tall nose in front of the handlebar
+ const D=[[-1.6,.5,.46,.3,.56],[-.9,.54,.48,.26,.6],[.1,.54,.52,.26,.72],[.45,.54,.55,.34,1.0],[.85,.5,.6,.3,1.02],[1.3,.38,.7,.2,.95],[1.7,.2,.77,.08,.88],[1.9,.05,.82,.02,.84]];
+ ski.add(loft(D,([x,w,g,t,h])=>[[x,g,w],[x,h,t],[x,h,-t],[x,g,-w]],lite));
+ // seat: a saddle in two steps
+ const E=[[-1.42,.17,.55,.8],[-1.2,.2,.55,.96],[-.62,.2,.55,.93],[-.5,.19,.55,.86],[.1,.16,.6,.88],[.38,.12,.7,.98]];
+ ski.add(loft(E,([x,w,b,t])=>[[x,b,w*1.25],[x,t-.05,w],[x,t,w*.6],[x,t,-w*.6],[x,t-.05,-w],[x,b,-w*1.25]],dark));
+ const L=(a,b,r,m,g=ski)=>g.add(limb(a,b,r,m));
+ for(const z of[1,-1]){for(let i=0;i<H.length-1;i++){const A=H[i],B=H[i+1];L([A[0],A[4],A[1]*z],[B[0],B[4],B[1]*z],.035,grey)} // rub rail
+  L([1.25,.78,.36*z],[.2,.6,.565*z],.035,dark);L([-1.6,.62,.2*z],[-1.78,.86,.16*z],.025,grey);
+  L([.42,1.2,.1*z],[.3,1.26,.4*z],.03,dark);L([.62,1.1,.3*z],[.6,1.16,.44*z],.05,dark)} // bar, mirrors
+ L([-1.78,.86,.16],[-1.78,.86,-.16],.025,grey);L([.66,.98,0],[.42,1.22,0],.09,dark);
+ const wind=loft([[.5,.2,1.0,1.22],[.78,.16,1.0,1.06]],([x,w,b,t])=>[[x,b,w],[x,t,w*.7],[x,t,-w*.7],[x,b,-w]],grey);ski.add(wind);
+ // driver: wetsuit, light vest, helmet
+ const J=(p,r,m,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),m);o.position.set(...p);o.scale.set(sx,sy,sz);skiMan.add(o)},M=(a,b,r,m)=>L(a,b,r,m,skiMan);
+ for(const z of[1,-1]){M([-.38,1.0,.12*z],[.06,.98,.33*z],.085,dark);J([.06,.98,.33*z],.088,dark);M([.06,.98,.33*z],[-.14,.58,.42*z],.065,dark);M([-.2,.55,.42*z],[.04,.54,.42*z],.055,dark);
+  M([-.16,1.5,.2*z],[.06,1.27,.34*z],.055,dark);J([.06,1.27,.34*z],.056,dark);M([.06,1.27,.34*z],[.31,1.27,.36*z],.045,matSk)}
+ J([-.38,1.0,0],.17,dark,1,.85,1.05);M([-.36,1.02,0],[-.22,1.48,0],.16,lite);J([-.22,1.44,0],.19,lite,.8,1,1.12);M([-.2,1.55,0],[-.14,1.7,0],.055,matSk);
+ J([-.1,1.8,0],.135,dark,1.1,1.05,1);J([-.03,1.77,0],.1,matSk,1,.9,.9);
+ ski.add(skiMan);ski.scale.setScalar(1.35);scene.add(ski)}
 const rope=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0x111111}));
 rope.frustumCulled=false;scene.add(rope);
 /* headland, fort, lighthouse */
@@ -752,6 +1060,8 @@ function sfxTear(){if(!AC)return;const g=SND.sea.gain,t=AC.currentTime;g.cancelS
  burst(SND.wh,'highpass',1400,5200,0.20,0.55,0,0.003,0,AC.master);burst(SND.pk,'bandpass',1100,2600,0.16,0.4,0,0.003,0.03,AC.master)}
 function sfxReel(){if(!AC)return;const g=SND.sea.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(1,t+0.9)}
 function slap(v){if(!AC)return;burst(SND.br,'lowpass',420,90,0.22,1.1*v,0.05);burst(SND.wh,'highpass',1800,3500,0.16,0.16*v,0.1)}
+function stroke(pan){if(AC)burst(SND.wh,'bandpass',700,2600,0.32,0.32,pan,0.01)}
+function gasp(){if(AC){burst(SND.wh,'bandpass',1400,600,0.5,0.22,0,0.02);burst(SND.wh,'highpass',3000,5000,0.8,0.18,0,0.05,0.1)}}
 function sfxBoom(){if(!AC)return;crack(1,0.2,true);SND.under=2.6;bubbles()}
 function beep(){if(!AC)return;const o=AC.createOscillator(),g=gn(0.25);o.frequency.value=1000;o.connect(g).connect(AC.master);o.start();o.stop(AC.currentTime+0.08)}
 function setMute(m){muted=m;if(AC)AC.master.gain.value=m?0:0.9}
@@ -776,10 +1086,10 @@ function updAudio(dt,fxp){
  sset(SND.chat.gain,state==='ride'&&!S.air?(0.05+0.32*sp)*(1+0.5*Math.max(0,-vs)-0.45*Math.max(0,vs)):0,0.05);SND.chatF.frequency.value=1500+1600*sp;SND.tremD.gain.value=0.15+0.6*(W.chop||0);SND.trem.frequency.value=12+10*sp;
  sset(SND.carve.gain,state==='ride'&&!S.air?Math.abs(S.steer)*sp*0.28:0,0.05);
  sset(SND.wind.gain,(0.03+0.22*wind*gust+(riding?0.08*sp:0)),0.3);SND.windF.frequency.value=380+520*wind*gust+(riding?300*sp:0);
- const skiOn=state==='tow'?1:state==='ride'&&stT<4?Math.max(0,1-stT/2.5):0;
+ const skiOn=state==='swim'?clamp(1.3-Math.hypot(ski.position.x-SWM.x,ski.position.z-SWM.z)/70,0.15,1)*(SWM.ph==='out'?1.4:SWM.go?0.85:0.45):state==='tow'?1:state==='ride'&&stT<4?Math.max(0,1-stT/2.5):0;
  sset(SND.ski.gain,skiOn*0.16,0.1);SND.skiO[0].frequency.value=58+14*skiOn+3*noise1(time*3);SND.skiO[1].frequency.value=SND.skiO[0].frequency.value*1.5;
  sset(SND.tube.gain,state==='ride'&&S.tube?0.55:0,0.25);
- SND.under=Math.max(0,SND.under-dt);sset(SND.world.frequency,SND.under>0?320:(S.tube&&state==='ride'?3800:20000),SND.under>0?0.05:0.4);
+ if(state==='swim'&&SWM.ph==='under')SND.under=Math.max(SND.under,0.2);SND.under=Math.max(0,SND.under-dt);sset(SND.world.frequency,SND.under>0?320:(S.tube&&state==='ride'?3800:20000),SND.under>0?0.05:0.4);
  const cards=state==='menu'||state==='inter'||state==='over'||state==='calib';sset(SND.proj.gain,cards?0.012:0,0.3);
  // the lip keeps detonating along the line; the closer and bigger, the more often
  SND.nextCrack-=dt*(0.15+0.85*brk);if(SND.nextCrack<=0&&SND.hush<=0){SND.nextCrack=rnd(0.7,2.2)/(0.5+near);const big=Math.random()<0.25+0.4*near;crack(0.25+0.75*near,riding?-0.4+rnd(-.3,.3):rnd(-.6,.6),big)}
@@ -791,18 +1101,30 @@ const lisbonKey=d=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Lisbon',yea
 const faceOf=(sw,per)=>sw*(1.4+0.07*per);
 // coastal buoy sits in ~90 m of water off the canyon; the face at Praia do Norte is roughly twice its Hs
 const buoyFace=r=>Math.max(r.hs*2,(r.hmax||0)*1.35);
-const DIRS=['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'],dirName=d=>DIRS[Math.round(((d%360)+360)%360/45)%8];
+const DIRS=['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'],dirName=d=>TR(DIRS[Math.round(((d%360)+360)%360/45)%8]);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LR=()=>{try{return JSON.parse(localStorage.getItem('nazare.rides')||'[]')}catch(e){return[]}};
-async function getJ(u){if(SHARE)return u==='/api/swells'?{swells:SHARE.swells}:u==='/api/rides'?LR():null;try{const r=await fetch(u,{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}}
+const FCSIM=LOCALH&&new URLSearchParams(location.search).get('fc'); // tests on this computer: ?fc=none, ?fc=stale, ?fc=hang, ?fc=differ
+async function getX(u,ms=9000){if(FCSIM==='none')throw new Error('no forecast');if(FCSIM==='hang')await new Promise(r=>setTimeout(r,60000));
+ const c=new AbortController(),k=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(k)}}
+async function getJ(u){
+ if(SHARE){if(u==='/api/swells')return{swells:SHARE.swells};if(u==='/api/rides')return LR();if(u==='/api/alerts'||!NET)return null;if(u==='/api/spot'){if(!SHARE.live)return null;u=SHARE.live}}
+ try{return await getX(u,u[0]==='/'?60000:9000)}catch(e){return null}}
 const mailDay=d=>FC.mail&&FC.mail.days.find(x=>x.date===d&&(x.level==='giant'||x.level==='big'));
 const fromH=m=>m&&m.from?+m.from.slice(0,2):8;
 /* practice between real windows: a past giant swell from the buoy's own record. Practice rides go to that swell's own log. */
 const ARCH={key:'',label:'',face:0,tp:0,peak:''};
-let practice=false;const canRide=()=>FC.state==='open'||practice;
+let practice=false,stayArch=false; // stayArch: Nazaré is open, but the player chose to stay with the archive
+const canRide=()=>FC.state==='open'||practice,training=()=>runT??(practice&&(FC.state!=='open'||stayArch));
+let runT=null; // set at the start of a ride: a forecast that arrives or fails mid-ride must not change the ride
 let wasOpen=null;
+const MAR='https://marine-api.open-meteo.com',MODELS=[['meteofrance_wave','Météo-France MFWAM'],['ecmwf_wam','ECMWF WAM']],STALE=24*36e5;
+/* the storm shown on the card: the run of hours big enough for Nazaré, with the open sea at its peak */
+function findStorm(hrs,ci){let a=hrs.findIndex((x,i)=>i>=ci&&x.face>=MIN_FACE);if(a<0)return null;let b=a;for(let i=a;i<hrs.length&&i-b<=6;i++)if(hrs[i].face>=MIN_FACE)b=i;
+ while(a>0&&hrs[a-1].face>=MIN_FACE)a--;const seg=hrs.slice(a,b+1),pk=seg.reduce((m,x)=>x.hs>m.hs?x:m),op=seg.filter((x,i)=>a+i>=ci&&x.open);
+ return{from:seg[0].ms,to:seg[seg.length-1].ms+36e5,pk,face:Math.max(0,...op.map(x=>x.face))}}
 async function loadForecast(){
- if(SHARE){FC.state='closed';renderForecast();return}
+ if(!NET){FC.state='offline';renderForecast();return}
  const [al,sp]=await Promise.all([getJ('/api/alerts'),getJ('/api/spot')]);
  FC.mail=al&&Array.isArray(al.days)?al:null;
  FC.live=null;FC.wind=null;
@@ -815,13 +1137,19 @@ async function loadForecast(){
  if(!FC.wind){const w=await getJ('https://api.open-meteo.com/v1/forecast?latitude=39.61&longitude=-9.08&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,cloud_cover&timezone=Europe%2FLisbon');
   if(w&&w.current)FC.wind={kmh:w.current.wind_speed_10m,dir:w.current.wind_direction_10m,gust:w.current.wind_gusts_10m,rain:w.current.precipitation,cloud:w.current.cloud_cover,src:'модель'}}
  try{
-  const r=await fetch('https://marine-api.open-meteo.com/v1/marine?latitude=39.61&longitude=-9.10&hourly=swell_wave_height,swell_wave_period,wave_height&timezone=Europe%2FLisbon&forecast_days=7');
-  const j=await r.json(),h=j.hourly,off=j.utc_offset_seconds||0;
+  const [j,...mt]=await Promise.all([getX(MAR+'/v1/marine?latitude=39.61&longitude=-9.10&hourly=wave_height,swell_wave_height,swell_wave_period,swell_wave_direction&models='+MODELS.map(m=>m[0])+'&timezone=Europe%2FLisbon&forecast_days=7'),
+   ...MODELS.map(m=>getX(MAR+'/data/'+m[0]+'/static/meta.json').catch(()=>null))]);
+  const H0=j.hourly,off=j.utc_offset_seconds||0,M1='_'+MODELS[0][0],M2='_'+MODELS[1][0],h={time:H0.time,wave_height:H0['wave_height'+M1],swell_wave_height:H0['swell_wave_height'+M1],swell_wave_period:H0['swell_wave_period'+M1],swell_wave_direction:H0['swell_wave_direction'+M1]},hs2=H0['wave_height'+M2]||[];
   const hrs=h.time.map((t,i)=>{const sw=h.swell_wave_height[i]??h.wave_height[i]??0,per=h.swell_wave_period[i]??10,hh=+t.slice(11,13),face=faceOf(sw,per),m=mailDay(t.slice(0,10));
    const mo=!!m&&hh>=fromH(m)&&hh<=18;
-   return {t,ms:Date.parse(t+':00Z')-off*1000,face,day:hh>=8&&hh<=18,open:(face>=MIN_FACE&&hh>=8&&hh<=18)||mo,mail:mo?m:null}});
-  let ci=hrs.findIndex(x=>x.t.slice(0,13)===nk);if(ci<0)ci=0;
-  const cur=hrs[ci];FC.mday=mailDay(today)||null;
+   return {t,ms:Date.parse(t+':00Z')-off*1000,face,hs:h.wave_height[i]??0,hs2:hs2[i]??0,per,dir:h.swell_wave_direction[i],day:hh>=8&&hh<=18,open:(face>=MIN_FACE&&hh>=8&&hh<=18)||mo,mail:mo?m:null}});
+  const ci=hrs.findIndex(x=>x.t.slice(0,13)===nk);if(ci<0)throw new Error('forecast does not cover this hour');
+  // checked data: both models updated within a day and telling the same story at the peak
+  const upd=mt.map(m=>(m&&m.last_run_availability_time||0)*1000-(FCSIM==='stale'?STALE:0)),st=findStorm(hrs,ci),pk=st?st.pk:hrs.slice(ci).reduce((m,x)=>x.hs>m.hs?x:m),ratio=pk.hs/(pk.hs2||1e-9)*(FCSIM==='differ'?2:1);
+  FC.upd=Math.min(...upd);FC.ver=Date.now()-FC.upd<STALE&&FC.upd<=Date.now()+36e5&&pk.hs>0&&pk.hs<25&&ratio>0.7&&ratio<1.4;
+  FC.storm=FC.ver&&st&&st.face>0?st:null;
+  if(SHARE&&!FC.ver)throw new Error('forecast not verified');
+  const cur=hrs[ci];FC.model={t:cur.t.slice(11),hs:h.swell_wave_height[ci]??h.wave_height[ci],tp:h.swell_wave_period[ci],dir:h.swell_wave_direction[ci]};FC.mday=mailDay(today)||null;
   FC.nowFace=cur.mail?Math.max(cur.face,cur.mail.max_m||0):cur.face;
   if(cur.open){let e=ci;while(e+1<hrs.length&&hrs[e+1].open)e++;FC.state='open';FC.why=cur.mail?'mail':'model';FC.end=hrs[e].ms+3600e3;FC.next=null}
   else{FC.state='closed';const ni=hrs.findIndex((x,i)=>i>ci&&x.open);FC.next=ni>=0?{ms:hrs[ni].ms,face:Math.max(...hrs.slice(ni,ni+12).filter(x=>x.open).map(x=>x.mail?Math.max(x.face,x.mail.max_m||0):x.face)),t:hrs[ni].t,mail:hrs[ni].mail}:null}
@@ -829,51 +1157,70 @@ async function loadForecast(){
   for(const d of Object.values(days))if(d.mail)d.max=Math.max(d.max,d.mail.max_m||0);
   FC.daily=Object.values(days).slice(0,7);
  }catch(e){
+  FC.storm=null;FC.ver=false;if(SHARE){FC.daily=[];FC.next=null;FC.model=null}
   const m=mailDay(today);
   if(m&&hr>=fromH(m)&&hr<=18){FC.state='open';FC.why='mail';FC.nowFace=m.max_m||12;FC.end=Date.parse(today+'T19:00:00Z')}else FC.state='err'}
  // while the window is open, the sea itself sets the size: a fresh buoy reading beats any forecast
  if(FC.state==='open'&&FC.live&&FC.live.age<3)FC.nowFace=FC.live.face;
  if(TEST){FC.state='open';FC.nowFace=Math.max(FC.nowFace,18);FC.end=Date.now()+3*3600e3}
- if(state==='menu'&&FC.wind)WX=realSky();
+ if(state==='menu'&&FC.wind&&!training())WX=realSky();
  renderForecast();
  const open=FC.state==='open';
  if(wasOpen===false&&open)notifyOpen();
+ if(open&&wasOpen!==true)track('storm_opened');
  wasOpen=open;
 }
 function sparkline(v){if(!v||v.length<2)return'';const mx=Math.max(...v,1),w=300,h=26;
  const pts=v.map((y,i)=>`${(i/(v.length-1)*w).toFixed(1)},${(h-2-y/mx*(h-4)).toFixed(1)}`).join(' ');
  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#ddd" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`}
-const fmtLocal=ms=>new Date(ms).toLocaleString('ru-RU',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
-const fmtTime=ms=>new Date(ms).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+const fmtLocal=ms=>new Date(ms).toLocaleString(LOC(),{weekday:'short',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const fmtTime=ms=>new Date(ms).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
+const inTime=ms=>{const h=(ms-Date.now())/36e5;return h<48?TR('через {0} ч',Math.max(1,Math.round(h))):TR('через {0} дн.',Math.round(h/24))};
+const ext=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`;
+function renderStorm(){const s=FC.storm,on=!!s;$('stormBox').classList.toggle('on',on);$('stormBox').classList.toggle('hide',!!SHARE&&!on);$('storm').classList.toggle('hide',!on);$('stormSrc').classList.toggle('hide',!on);if(!on){$('storm').innerHTML=$('stormSrc').innerHTML='';return}
+ const d=ms=>new Date(ms).toLocaleDateString(LOC(),{timeZone:'Europe/Lisbon',day:'numeric',month:'long'}),a=d(s.from),b=d(s.to-1),row=(k,v)=>`<dt>${esc(k)}</dt><dd>${v}</dd>`,ago=Math.round((Date.now()-FC.upd)/36e5);
+ $('storm').innerHTML=`<h3 id="stH">${esc(TR('Шторм у Назаре'))}</h3><p class="when">${esc(a===b?a:a+' — '+b)}</p><dl>`
+  +row(TR('Море, прогноз'),esc([TR('значительная высота до {0} м',s.pk.hs.toLocaleString(LOC(),{maximumFractionDigits:1})),TR('период {0} с',Math.round(s.pk.per)),s.pk.dir!=null?TR('с {0}',dirName(s.pk.dir)):''].filter(Boolean).join(', ')))
+  +row(TR('Пик'),esc(fmtLocal(s.pk.ms)))
+  +row(TR('Живая волна'),esc(FC.state==='open'?TR('открыта до {0}',fmtTime(FC.end)):FC.next?TR('откроется {0} ({1})',fmtLocal(FC.next.ms),inTime(FC.next.ms)):'—'))
+  +row(TR('Волна в игре'),`${esc(TR('до {0} м',Math.round(s.face)))} <mark>${esc(TR('симуляция'))}</mark>`)+`</dl><p class="barsT">${esc(TR('Волна в игре по дням, симуляция'))}</p>`;
+ $('stormSrc').innerHTML=`${esc(TR('Источник:'))} ${MODELS.map(m=>esc(m[1])).join(' + ')}, ${ext('https://open-meteo.com/en/docs/marine-weather-api','Open-Meteo')}.<br>${esc(TR('Обновлено: {0}',fmtLocal(FC.upd)))} (${esc(ago<1?TR('меньше часа назад'):TR('{0} ч назад',ago))}). ${esc(TR('Время местное. Не для выхода в море.'))}`}
 function renderForecast(){
- const st=$('fstat'),no=$('fnote');
- const L=FC.live&&FC.live.age<3?FC.live:null;
- if(FC.state==='open'){st.textContent=`Каньон проснулся: волна около ${Math.round(FC.nowFace)} м`;
-  no.textContent=(TEST?'Тестовый режим. ':'')+(FC.why==='mail'&&FC.mday?`Письмо Nazaré Waves: ${FC.mday.note}. `:'')+(L?'Размер волны — по живому бую. ':'')+`Буксир ждёт до ${fmtTime(FC.end)} по вашему времени. Пока светло — плёнке нужен свет.`}
- else if(FC.state==='closed'){st.textContent=`Океан спит: сейчас около ${Math.max(1,Math.round(L?L.face:FC.nowFace))} м`;
-  no.textContent=FC.next?`Следующее окно: ${fmtLocal(FC.next.ms)} — до ${Math.round(FC.next.face)} м${FC.next.mail?' (по письму Nazaré Waves)':''}.`:'В ближайшие 7 дней большой волны не видно. Ждём свелл из Атлантики.'}
- else if(FC.state==='err'){st.textContent='Нет связи с прогнозом';no.textContent='Без реального прогноза буксир не выходит. Проверьте интернет.'}
- if(SHARE){st.textContent=`Волна около ${Math.round(ARCH.face)} м`;no.textContent=`Размер и период — с буя у каньона, ${ARCH.label}. Погода и характер волны каждый раз новые.`}
+ renderStorm();
+ const st=$('fstat'),no=$('fnote'),L=FC.live&&FC.live.age<3?FC.live:null,nx=FC.next;
+ const next=nx?TR('Следующее окно: {0} ({1}) — до {2} м',fmtLocal(nx.ms),inTime(nx.ms),Math.round(nx.face))+(nx.mail?' '+TR('(по письму Nazaré Waves)'):'')+'.':TR('В ближайшие 7 дней большой волны не видно. Ждём свелл из Атлантики.');
+ if(SHARE&&training()){st.textContent=TR('Тренировка: волна {0} м · симуляция',Math.round(ARCH.face));
+  no.textContent=(DARE?TR('Друг набрал {0} на этой волне. Сможете больше?',nf(DARE)):ARCH.label+'.')+(FC.state==='open'?' '+TR('Назаре открыт прямо сейчас.'):FC.state==='closed'&&nx?' '+TR('Назаре откроется {0} ({1}).',fmtLocal(nx.ms),inTime(nx.ms)):'')}
+ else if(FC.state==='open'){st.textContent=TR('Каньон проснулся: волна {0} м · симуляция',Math.round(FC.nowFace));
+  no.textContent=[TEST?TR('Тестовый режим.'):'',FC.why==='mail'&&FC.mday?TR('Письмо Nazaré Waves: {0}.',FC.mday.note):'',L?TR('Размер волны — по живому бую.'):TR('Размер волны — по модели океана.'),TR('Буксир ждёт до {0} по вашему времени. Пока светло — плёнке нужен свет.',fmtTime(FC.end))].filter(Boolean).join(' ')}
+ else if(FC.state==='closed'){st.textContent=TR('Океан спит: сейчас около {0} м',Math.max(1,Math.round(L?L.face:FC.nowFace)));no.textContent=next}
+ else if(FC.state==='err'){st.textContent=TR('Нет связи с прогнозом');no.textContent=TR('Без реального прогноза буксир не выходит. Проверьте интернет.')}
  const mx=Math.max(MIN_FACE*1.6,...FC.daily.map(d=>d.max));
- $('bars').innerHTML=FC.daily.map(d=>{const dt=new Date(d.d+'T12:00:00');return `<div class="b${d.open?' on':''}"><span>${Math.round(d.max)}${d.mail?'✉':''}</span><i style="height:${(d.max/mx*46).toFixed(1)}px"></i><span class="lbl">${dt.toLocaleDateString('ru-RU',{weekday:'short'})} ${dt.getDate()}</span></div>`}).join('')
-  +(FC.daily.length?`<div class="thr" style="bottom:${(MIN_FACE/mx*46+17).toFixed(1)}px">${MIN_FACE} м</div>`:'');
+ $('bars').classList.toggle('hide',!FC.daily.length);
+ $('bars').innerHTML=FC.daily.map(d=>{const dt=new Date(d.d+'T12:00:00');return `<div class="b${d.open?' on':''}"><span>${Math.round(d.max)}${d.mail?'✉':''}</span><i style="height:${(d.max/mx*46).toFixed(1)}px"></i><span class="lbl">${dt.toLocaleDateString(LOC(),{weekday:'short'})} ${dt.getDate()}</span></div>`}).join('')
+  +(FC.daily.length?`<div class="thr" style="bottom:${(MIN_FACE/mx*46+19).toFixed(1)}px">${TR('{0} м',MIN_FACE)}</div>`:'');
  const m=FC.mail&&FC.mail.latest;
  $('mail').classList.toggle('hide',!m);
- if(m)$('mail').innerHTML=`<b>Письмо Nazaré Waves, ${esc(new Date(m.date+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'}))}.</b> ${esc(m.summary)}`
-  +(m.live?' <b>Райдеры в воде прямо сейчас.</b>':'')+(FC.mail.riders&&FC.mail.riders.length?` В письмах упомянуты: ${esc(FC.mail.riders.join(', '))}.`:'');
- const w=FC.wind;$('spot').classList.toggle('hide',!FC.live&&!w);
- if(FC.live||w)$('spot').innerHTML=(FC.live?`<b>Буй у каньона, ${esc(FC.live.t.slice(11))}:</b> волна ${FC.live.hs.toFixed(1)} м${FC.live.hmax?` (макс ${FC.live.hmax.toFixed(1)})`:''}${FC.live.tp?` · период ${FC.live.tp.toFixed(1)} с`:''}${FC.live.dir!=null?` · с ${dirName(FC.live.dir)}`:''}${FC.live.age>=3?' · данные старые':''}`:'')
-  +(w?`${FC.live?' · ':''}<b>ветер</b> ${Math.round(w.kmh)} км/ч ${w.dir!=null?dirName(w.dir):''}${w.gust?`, порывы ${Math.round(w.gust)}`:''}`:'')
-  +(FC.live?sparkline(FC.live.series):'');
+ if(m)$('mail').innerHTML=`<b>${esc(TR('Письмо Nazaré Waves, {0}.',new Date(m.date+'T12:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long'})))}</b> ${esc(m.summary)}`
+  +(m.live?` <b>${TR('Райдеры в воде прямо сейчас.')}</b>`:'')+(FC.mail.riders&&FC.mail.riders.length?' '+esc(TR('В письмах упомянуты: {0}.',FC.mail.riders.join(', '))):'');
+ // real conditions: what was measured, when, and how far to trust it
+ const w=FC.wind,b=FC.live||FC.model;$('spot').classList.toggle('hide',!b&&!w);
+ if(b||w){const a=[];
+  if(b)a.push(`<b>${esc(FC.live?TR('Буй у каньона, {0}:',b.t.slice(11)):TR('Модель океана, {0}:',b.t))}</b> ${TR('волна {0} м',(+b.hs).toFixed(1))}${b.hmax?` (${TR('макс {0}',b.hmax.toFixed(1))})`:''}`,b.tp?TR('период {0} с',b.tp.toFixed(0)):'',b.dir!=null?TR('с {0}',dirName(b.dir)):'');
+  if(w)a.push(`<b>${TR('ветер')}</b> ${TR('{0} км/ч',Math.round(w.kmh))} ${w.dir!=null?dirName(w.dir):''}${w.gust?', '+TR('порывы {0}',Math.round(w.gust)):''}`);
+  $('spot').innerHTML=a.filter(Boolean).join(' · ')+(b?`<br>${FC.live?FC.live.age<3?TR('Точность высокая: свежий замер буя.'):TR('Точность низкая: замеру буя {0} ч.',Math.round(FC.live.age)):TR('Точность средняя: модель, без буя.')}`:'')+(FC.live?sparkline(FC.live.series):'')}
  const ok=canRide();
  document.querySelectorAll('#modes button').forEach(b=>b.disabled=!ok);
- $('notify').classList.toggle('hide',FC.state==='open');$('practice').classList.toggle('hide',FC.state==='open');
- $('practice').textContent=SHARE?'Выбрать другую волну':practice?`Архив: ${ARCH.label} — сменить`:'Архив гигантов — тренировка';
+ $('notify').classList.toggle('hide',FC.state==='open');$('practice').classList.toggle('hide',FC.state==='open'&&!SHARE);
+ $('golive').classList.toggle('hide',!(SHARE&&FC.state==='open'&&stayArch));
+ $('practice').textContent=SHARE?TR('Выбрать другую волну'):practice?TR('Архив: {0} — сменить',ARCH.label):TR('Архив гигантов — тренировка');
+ const f=$('shLast');f.classList.toggle('hide',!lastRes);if(lastRes)f.textContent=TR('Последний заезд: {0}',nf(lastRes.score));
 }
-function notifyOpen(){try{if(Notification.permission==='granted')new Notification('NAZARÉ',{body:`Каньон проснулся: волна около ${Math.round(FC.nowFace)} м. Буксир ждёт.`})}catch(e){}}
+function notifyOpen(){try{if(Notification.permission==='granted')new Notification('NAZARÉ',{body:TR('Каньон проснулся: волна около {0} м. Буксир ждёт.',Math.round(FC.nowFace))})}catch(e){}}
 $('notify').onclick=async()=>{try{const p=await Notification.requestPermission();
- $('menuMsg').textContent=p==='granted'?'Сообщу, пока эта страница открыта. Проверяю прогноз каждые 10 минут.':'Браузер не разрешил уведомления.'}catch(e){$('menuMsg').textContent='Этот браузер не умеет уведомления.'}};
-setInterval(loadForecast,10*60e3);
+ if(p==='granted')track('notification_enabled');$('menuMsg').textContent=p==='granted'?TR('Сообщу, пока эта страница открыта. Проверяю прогноз каждые 10 минут.'):TR('Браузер не разрешил уведомления.')}catch(e){$('menuMsg').textContent=TR('Этот браузер не умеет уведомления.')}};
+setInterval(()=>{if(isCard())loadForecast()},10*60e3);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&isCard())loadForecast()});
 
 /* ================= INPUT ================= */
 let mode='keys',turned=false;const keys={};
@@ -892,10 +1239,10 @@ for(const ev of['touchstart','touchmove','touchend','touchcancel'])frame.addEven
 const T={ok:false,full:false,ang:0,tilt:0,cy:.5,leg:0,tor:.25,sw:.2,nAng:0,nTilt:0,nCy:.5,nLeg:0,lm:null,lastT:-1,hands:false,handsT:0,cr:0,pump:0,prevCr:0};
 let pose=null;const vid=$('vid');
 async function initCam(){
- $('menuMsg').textContent='Включаю камеру…';
+ $('menuMsg').textContent=TR('Включаю камеру…');
  const stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:960},height:{ideal:720},facingMode:'user'},audio:false});
  vid.srcObject=stream;await vid.play();
- $('menuMsg').textContent='Загружаю модель позы (около 10 МБ)…';
+ $('menuMsg').textContent=TR('Загружаю модель позы (около 10 МБ)…');
  const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
  const V=await import(base+'/vision_bundle.mjs');const fs=await V.FilesetResolver.forVisionTasks(base+'/wasm');
  const opt=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:d},runningMode:'VIDEO',numPoses:1});
@@ -919,6 +1266,8 @@ function trackCam(now){
  const k=.5;T.ang=lerp(T.ang,ang,k);T.tilt=lerp(T.tilt,tilt,k);T.cy=lerp(T.cy,sh.y,k);T.sw=lerp(T.sw,sw,.3);T.tor=lerp(T.tor,tor,.3);T.leg=lerp(T.leg,leg,k);
  T.hips=hips;T.full=feet;T.ok=true;
  const n=lm[0],lw=lm[15],rw=lm[16];T.hands=vis(lw)>.4&&vis(rw)>.4&&lw.y<n.y&&rw.y<n.y;
+ // each arm: 0 hanging or level, 1 straight up. Your left arm is lm 15
+ const up=(w,sp)=>vis(w)>.4?clamp((sp.y-w.y)/(tor*1.05),0,1):0;T.lr=up(lw,ls);T.rr=up(rw,rs);T.lwUp=T.lr>0.55;T.rwUp=T.rr>0.55;
 }
 /* player tuning for body control, kept on this device */
 let SENS=1.2,FLIP=false;try{SENS=+localStorage.getItem('nazare.sens')||1.2;FLIP=localStorage.getItem('nazare.flip')==='1'}catch(e){}
@@ -944,7 +1293,30 @@ async function initTilt(){
  await new Promise(r=>setTimeout(r,1200));if(!TL.ok)throw new Error('nosensor');
 }
 function tiltInput(){if(!TL.ok)return{s:0,c:false};const d=Math.atan2(Math.sin(TL.ang-TL.n),Math.cos(TL.ang-TL.n));let s=d/0.45;if(Math.abs(s)<0.06)s=0;return{s:clamp(s,-1,1),c:touches.any}}
-function calibrate(){if(mode==='cam'&&T.ok){T.nAng=T.ang;T.nTilt=T.tilt;T.nCy=T.cy;if(T.full)T.nLeg=T.leg;T.cr=T.prevCr=T.pump=0}if(mode==='tilt'&&TL.ok)TL.n=TL.ang}
+function calibrate(){if(mode==='cam'&&T.ok){T.nAng=T.ang;T.nTilt=T.tilt;T.nCy=T.cy;if(T.full)T.nLeg=T.leg;T.cr=T.prevCr=T.pump=0}if(mode==='tilt'&&TL.ok)TL.n=TL.ang;if(mode==='watch'){WT.e0=clamp(WT.e,-.7,.7);WT.r0=WT.r;WT.s=0}}
+/* Apple Watch. The page cannot reach the watch by itself: the iPhone app (folder apple/) calls NZWatch with every sample
+   {e: forearm above the horizon, r: twist of the forearm, both in radians; hr: pulse; ms: delay} and gets events back for the vibration */
+const WT={last:-1e9,e:0,r:0,e0:0,r0:0,s:0,hr:0,hrMax:0,ms:0,buzzT:0};
+const watchOn=()=>performance.now()-WT.last<1200;
+window.NZWatch=d=>{if(!d)return;if(d.hr!=null)WT.hr=+d.hr||0;if(d.ms!=null)WT.ms=+d.ms||0;
+ if(Number.isFinite(d.e)&&Number.isFinite(d.r)){WT.e=d.e;WT.r=d.r;WT.last=performance.now();document.querySelector('[data-mode=watch]').classList.remove('hide')}
+ if(d.start){if(state==='calib'||state==='over')startRun();else if(state==='menu')document.querySelector('[data-mode=watch]').click()}};
+function watchSay(e,v){try{window.webkit.messageHandlers.watch.postMessage({e,v:v||0})}catch(x){}}
+function watchInput(dt){const on=watchOn();let s=on?-(WT.e-WT.e0)/0.5*SENS:0;if(Math.abs(s)<0.08)s=0;WT.s=lerp(WT.s,clamp(s,-1,1),1-Math.exp(-dt*18));
+ const tw=Math.abs(Math.atan2(Math.sin(WT.r-WT.r0),Math.cos(WT.r-WT.r0)));return{s:WT.s,c:touches.any||on&&tw>0.85}}
+/* vibration: a heartbeat that quickens as the foam comes closer. It works with every way of steering */
+function watchTick(dt){if(state!=='ride')return;if(watchOn()||WT.hr)WT.hrMax=Math.max(WT.hrMax,WT.hr);
+ const g=S.x-W.bx;WT.buzzT-=dt;if(W.brk&&g<45&&WT.buzzT<0){const k=clamp(1-g/45,0,1);WT.buzzT=lerp(0.9,0.22,k);watchSay('foam',+k.toFixed(2))}}
+async function initWatch(){if(!watchOn())throw new Error('no watch')}
+const G={};
+function gest(){const g={l:false,r:false,up:false};
+ const kl=!!(keys.ArrowLeft||keys.KeyA),kr=!!(keys.ArrowRight||keys.KeyD),ku=!!(keys.ArrowUp||keys.KeyW||keys.Space);
+ if(kl&&!G.kl)g.l=true;if(kr&&!G.kr)g.r=true;if(ku&&!G.ku)g.up=true;G.kl=kl;G.kr=kr;G.ku=ku;
+ const tl=touches.l,tr=touches.r;if(tl&&!G.tl)g.l=true;if(tr&&!G.tr)g.r=true;if(tl&&tr&&!(G.tl&&G.tr))g.up=true;G.tl=tl;G.tr=tr;
+ if(mode==='cam'&&T.ok){if(T.lwUp&&!G.cl)g.l=true;if(T.rwUp&&!G.cr)g.r=true;if(T.hands&&!G.ch)g.up=true;G.cl=T.lwUp;G.cr=T.rwUp;G.ch=T.hands}
+ if(mode==='watch'&&watchOn()){const d=WT.e-WT.e0;if(d>0.45&&!G.wu){G.wu=true;G.ws=!G.ws;if(G.ws)g.l=true;else g.r=true}else if(d<0.15)G.wu=false;const hi=d>0.95;if(hi&&!G.wh)g.up=true;G.wh=hi}
+ return g}
+let gst={l:false,r:false,up:false};
 let kS=0;
 let tS=0,FING=matchMedia('(pointer:coarse)').matches;
 function readInput(dt){
@@ -953,10 +1325,11 @@ function readInput(dt){
  let cv;
  if(mode==='cam'){const r=camInput(dt);s=r.s;c=r.c;cv=r.cv}
  else if(mode==='tilt'){const r=tiltInput();s=r.s;c=r.c}
+ else if(mode==='watch'){const r=watchInput(dt);s=r.s;c=r.c}
  const k=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);
  kS=lerp(kS,k,1-Math.exp(-dt*7));
  if(k||Math.abs(kS)>0.02)s=kS;
- if(mode!=='tilt'){if(touches.any)FING=true;const both=touches.l&&touches.r;tS=lerp(tS,both?0:(touches.r?1:0)-(touches.l?1:0),1-Math.exp(-dt*7));if(touches.any||Math.abs(tS)>0.02)s=tS;if(both){c=true;cv=1}}
+ if(mode!=='tilt'&&!(mode==='watch'&&watchOn())){if(touches.any)FING=true;const both=touches.l&&touches.r;tS=lerp(tS,both?0:(touches.r?1:0)-(touches.l?1:0),1-Math.exp(-dt*7));if(touches.any||Math.abs(tS)>0.02)s=tS;if(both){c=true;cv=1}}
  if(keys.ArrowDown||keys.KeyS||keys.Space){c=true;cv=1}
  return{s,c,cv:cv??(c?1:0)};
 }
@@ -989,7 +1362,7 @@ function realSky(){const w=FC.wind||{},t=new Date(),f=new Intl.DateTimeFormat('e
  const doy=(Date.now()-Date.UTC(t.getUTCFullYear(),0,0))/864e5,dec=-0.409*Math.cos(2*Math.PI*(doy+10)/365.25),ha=Math.acos(clamp(-Math.tan(0.691)*Math.tan(dec),-1,1))*12/Math.PI,
   off=(Date.parse(lisbonKey(t).slice(0,13)+':00:00Z')-Math.floor(t/36e5)*36e5)/36e5,noon=12.6+off;
  if((w.rain||0)>0.3||w.kmh>45)return'storm';if(h<noon-ha+1.2)return'dawn';if(h>noon+ha-1.3)return'dusk';return(w.cloud??60)>70?'grey':'sun'}
-function pickSky(){if(FC.state==='open'&&!TEST)return realSky();if(!wxBag.length){wxBag=Object.keys(SKY).sort(()=>Math.random()-.5);if(wxBag[0]===WX)wxBag.push(wxBag.shift())}return wxBag.shift()}
+function pickSky(){if(FC.state==='open'&&!TEST&&!training())return realSky();if(!wxBag.length){wxBag=Object.keys(SKY).sort(()=>Math.random()-.5);if(wxBag[0]===WX)wxBag.push(wxBag.shift())}return wxBag.shift()}
 function setSky(dt){const K=SKY[WX],k=dt<0?1:1-Math.exp(-dt*0.9);if(!wxCur)wxCur={sun:[...K.sun]};
  for(const q in K)if(typeof K[q]==='number')wxCur[q]=wxCur[q]==null?K[q]:lerp(wxCur[q],K[q],k);for(let i=0;i<3;i++)wxCur.sun[i]=lerp(wxCur.sun[i],K.sun[i],k);
  const C=wxCur;sunDir.set(...C.sun).normalize();sunL.position.copy(sunDir).multiplyScalar(100);sunL.intensity=C.dir;hemi.intensity=C.hemi;
@@ -997,11 +1370,11 @@ function setSky(dt){const K=SKY[WX],k=dt<0?1:1-Math.exp(-dt*0.9);if(!wxCur)wxCur
  pMat.uniforms.lum.value=C.lum;postMat.uniforms.expo.value=C.expo;postMat.uniforms.con.value=C.con;U.foamL.value=0.75+0.3*C.lum;rainK=C.rain}
 function resetWave(n){
  shapeWave();WX=pickSky();setSky(-1);
- const base=practice&&FC.state!=='open'?(ARCH.face||16):FC.nowFace>=MIN_FACE?FC.nowFace:16;
- W.n=n;W.Hm=clamp(base*(0.82+0.08*n),8,36);W.H=clamp(W.Hm*1.42,15,44); // the rider is drawn 1.4x life size, so the wave is too
- W.peelV=W.peelK*(15+1.2*(n-1))+W.H*0.05+(practice&&FC.state!=='open'?(ARCH.tp-12)*0.3:FC.live&&FC.live.tp?(FC.live.tp-12)*0.3:0);
- const wk=FC.wind?clamp(FC.wind.kmh/45,0,1):0.2,on=FC.wind&&FC.wind.dir!=null?Math.max(0,Math.cos((FC.wind.dir-290)*Math.PI/180)):0.5;
- W.wind=wk;W.chop=wk*(0.4+0.6*on);W.storm=!!((FC.mday&&FC.mday.storm&&FC.why==='mail')||(FC.wind&&FC.wind.kmh>40));W.peel=50+5*n;W.seed=Math.random()*100;W.bx=-160;
+ const trn=training(),base=trn?(ARCH.face||16):FC.nowFace>=MIN_FACE?FC.nowFace:16;
+ W.n=n;W.Hm=clamp(base*(trn?0.82+0.08*n:rnd(0.88,1.06)),8,36);W.H=clamp(W.Hm*1.42,15,44); // the rider is drawn 1.4x life size, so the wave is too
+ W.peelV=W.peelK*(15+(trn?1.2*(n-1):0))+W.H*0.05+((trn?ARCH.tp:((FC.live&&FC.live.tp)||(FC.model&&FC.model.tp)||12))-12)*0.3;
+ const wk=trn&&SHARE?0.25:FC.wind?clamp(FC.wind.kmh/45,0,1):0.2,on=FC.wind&&FC.wind.dir!=null?Math.max(0,Math.cos((FC.wind.dir-290)*Math.PI/180)):0.5;
+ W.wind=wk;W.chop=wk*(0.4+0.6*on);W.storm=trn&&SHARE?WX==='storm':!!((FC.mday&&FC.mday.storm&&FC.why==='mail')||(FC.wind&&FC.wind.kmh>40));W.peel=50+5*n;W.seed=Math.random()*100;W.bx=-160;
  Object.assign(W,{g:0.5,lip:0,broke:0,tb:0,brk:false,preT:0,age:0});trail=[];S.ph='drop';S.phT=0;S.hitT=0;S.bumpT=1.2;S.dropped=false;S.tubeOK=0;act('');
  
  Object.assign(S,{x:-70,v:.9,th:0,spd:17,steer:0,crouch:0,air:0,vs:0,lastSgn:1,sgnT:0,back:false,tube:0,tumble:0});
@@ -1013,14 +1386,14 @@ function surfFrame(x,v){
 }
 function trick(name,pts){
  if(time-lastTrickT<5)combo++;else combo=1;lastTrickT=time;mult=Math.min(4,1+0.5*(combo-1));
- const p=Math.round(pts*mult);score+=p;const el=$('trick');el.innerHTML=`${name}<small>+${p.toLocaleString('ru-RU')}</small>`;
+ const p=Math.round(pts*mult);score+=p;const el=$('trick');el.innerHTML=`${name}<small>+${nf(p)}</small>`;
  el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
 }
-function wipe(why){if(state!=='ride')return;state='wipe';stT=0;S.why=why;sfxBoom();wetLens(40);mist=0.8;postMat.uniforms.flash.value=0.9;
+function wipe(why){if(state!=='ride')return;watchSay('wipe');state='wipe';stT=0;S.why=why;sfxBoom();wetLens(40);mist=0.8;postMat.uniforms.flash.value=0.9;
  for(let i=0;i<260;i++)emit(S.pos.x+rnd(-4,4),S.pos.y+rnd(0,4),S.pos.z+rnd(-3,3),rnd(-8,8),rnd(4,20),rnd(-6,10),rnd(2,7),.5,rnd(1.5,3.5),3,6,.6)}
 /* one line of film subtitle: what the wave is doing and what to do about it */
 let actS='';function act(t){if(t===actS)return;actS=t;const e=$('act');e.textContent=t;e.classList.remove('in');void e.offsetWidth;if(t)e.classList.add('in')}
-const CTL=()=>mode==='cam'?{up:'корпус влево',dn:'корпус вправо',low:'присядьте'}:mode==='tilt'?{up:'поверните влево',dn:'поверните вправо',low:'палец на экран'}:FING?{up:'палец слева',dn:'палец справа',low:'оба пальца'}:{up:'←',dn:'→',low:'↓'};
+const CTL=()=>mode==='cam'?{up:TR('корпус влево'),dn:TR('корпус вправо'),low:TR('присядьте')}:mode==='watch'?{up:TR('руку выше'),dn:TR('руку ниже'),low:TR('поверните кулак')}:mode==='tilt'?{up:TR('поверните влево'),dn:TR('поверните вправо'),low:TR('палец на экран')}:FING?{up:TR('палец слева'),dn:TR('палец справа'),low:TR('оба пальца')}:{up:'←',dn:'→',low:'↓'};
 /* the lip lands for the first time: everything after this moment is a chase */
 function detonate(){W.brk=true;W.bx=S.x-62;shake=1.3;postMat.uniforms.flash.value=0.35;sfxBreak();
  for(let i=0;i<420;i++){const x=W.bx+rnd(-30,14),P=wp(x);emit(x,P.Hb*rnd(0,0.7),P.L*rnd(0,0.8),rnd(-4,9),rnd(6,30),rnd(-5,9),rnd(6,18),.6,rnd(2,5),6,7,.35)}}
@@ -1034,16 +1407,16 @@ function acts(dt){
  else W.broke=Math.min(1,W.broke+dt*2);
  const go=p=>{S.ph=p;S.phT=0;S.phL=p==='tube'?rnd(5,9.5):p==='surge'?rnd(3,5):p==='double'?rnd(3.5,4.5):rnd(4.5,9)},next=()=>{const left=X_CH-S.x;go(left<260?'wall':W.plan[W.pi++%W.plan.length])};
  if(S.ph==='drop'){
-  if(S.th<-1.15)act(`Нос! ${K.up}`);else if(S.phT<1.6)act('Сброс');else act(`Держитесь ниже: ${K.low}`);
-  if(S.v<0.3){go('bottom');trick(`СБРОС · ${Math.round(W.Hm)} М`,Math.round(W.Hm*(22+S.crouch*12)))}
+  if(S.th<-1.15)act(TR('Нос! {0}',K.up));else if(S.phT<1.6)act(TR('Сброс'));else act(TR('Держитесь ниже: {0}',K.low));
+  if(S.v<0.3){go('bottom');trick(TR('СБРОС · {0} М',Math.round(W.Hm)),Math.round(W.Hm*(22+S.crouch*12)))}
   else if(S.phT>9.5)go('wall');
- }else if(S.ph==='bottom'){act(`Поворот от подошвы: ${K.up}`);if(S.phT>1.1&&S.v>0.36||S.phT>3.6)next()}
+ }else if(S.ph==='bottom'){act(TR('Поворот от подошвы: {0}',K.up));if(S.phT>1.1&&S.v>0.36||S.phT>3.6)next()}
  else if(S.ph==='tube'){W.tb=Math.min(1,W.tb+dt*0.5);
-  act(S.tube?'Труба. Держите линию':S.v<0.38?`Губа падает. Выше: ${K.up}`:S.v>0.74?`Ниже: ${K.dn}`:'Губа накрывает');
+  act(S.tube?TR('Труба. Держите линию'):S.v<0.38?TR('Губа падает. Выше: {0}',K.up):S.v>0.74?TR('Ниже: {0}',K.dn):TR('Губа накрывает'));
   if(S.phT>S.phL||S.x>X_CH-230){if(S.tubeT>1.2&&S.tube)spit();next()}}
- else if(S.ph==='surge'){act(S.x-W.bx<34?`Пена! ${K.dn} и разгон`:'Секция рушится — уходите вперёд');shake=Math.max(shake,0.18);if(S.phT>S.phL)next()}
- else if(S.ph==='double'){W.dbl=Math.min(1,W.dbl+dt*0.6);act('Второй вал догнал первый — стена растёт');if(S.phT>S.phL)next()}
- else{act(S.phT<2.2&&S.tubeOK?'Выплюнуло':S.x-W.bx<30?`Пена! ${K.dn}, скорость`:S.x>X_CH-230?'Канал. Дотяните':'');
+ else if(S.ph==='surge'){act(S.x-W.bx<34?TR('Пена! {0} и разгон',K.dn):TR('Секция рушится — уходите вперёд'));shake=Math.max(shake,0.18);if(S.phT>S.phL)next()}
+ else if(S.ph==='double'){W.dbl=Math.min(1,W.dbl+dt*0.6);act(TR('Второй вал догнал первый — стена растёт'));if(S.phT>S.phL)next()}
+ else{act(S.phT<2.2&&S.tubeOK?TR('Выплюнуло'):S.x-W.bx<30?TR('Пена! {0}, скорость',K.dn):S.x>X_CH-230?TR('Канал. Дотяните'):'');
   if(S.phT>S.phL&&S.x<X_CH-260&&S.v<0.8)next()}
  if(S.ph!=='tube')W.tb=Math.max(0,W.tb-dt*0.75);if(S.ph!=='double')W.dbl=Math.max(0,W.dbl-dt*0.12);
  // the curtain comes down between the rider and the shore; a rider caught under its edge has a second to get in or out
@@ -1053,13 +1426,13 @@ function acts(dt){
 }
 let drops=[];function wetLens(n){for(let i=0;i<n;i++)drops.push({x:rnd(10,470),y:rnd(5,250),r:rnd(1.5,9)*(Math.random()<.2?1.6:1),a:rnd(.5,1),v:rnd(0,1)<.35?rnd(.3,1.4):0,t:rnd(1.2,3.6)})}
 let mist=0;
-function spit(){mist=1;wetLens(26);S.tubeOK=1;shake=Math.max(shake,0.6);sfxSpit();for(let i=0;i<160;i++)emit(S.pos.x+rnd(-14,4),S.pos.y+rnd(-1,4),S.pos.z+rnd(-3,5),rnd(26,46),rnd(-1,5),rnd(-2,6),rnd(1.5,5),.4,rnd(.6,1.5),5,2,.8)}
+function spit(){watchSay('tube');mist=1;wetLens(26);S.tubeOK=1;shake=Math.max(shake,0.6);sfxSpit();for(let i=0;i<160;i++)emit(S.pos.x+rnd(-14,4),S.pos.y+rnd(-1,4),S.pos.z+rnd(-3,5),rnd(26,46),rnd(-1,5),rnd(-2,6),rnd(1.5,5),.4,rnd(.6,1.5),5,2,.8)}
 function ride(dt,inp){
  acts(dt);if(state!=='ride')return;S.vs=lerp(S.vs||0,clamp(Math.sin(S.th)*S.spd/22,-1.2,1.2),1-Math.exp(-dt*3.5)); // −1 falling, +1 climbing
  const F=surfFrame(S.x,S.v),P=F.P,drop=S.ph==='drop';
  S.steer=lerp(S.steer,inp.s,1-Math.exp(-dt*10));const pc=S.crouch;S.crouch=lerp(S.crouch,inp.cv,1-Math.exp(-dt*8));
  if(S.air){S.airT+=dt;S.x+=S.spd*Math.cos(S.th)*dt;
-  if(S.airT>=S.airDur){S.air=0;S.v=0.9;S.th=-0.55;S.spd*=0.93;trick('ЭЙР',800)}
+  if(S.airT>=S.airDur){S.air=0;S.v=0.9;S.th=-0.55;S.spd*=0.93;trick(TR('ЭЙР'),800)}
   if(W.brk&&S.x-W.bx<3)wipe('пена догнала в воздухе');return}
  S.th+=-S.steer*(drop?0.85:2.4)*dt*(0.6+0.4*clamp(S.spd/20,0,1.5));
  if(drop){S.th+=(-0.82-S.th)*0.95*dt*sstep(0.2,1.6,W.age);
@@ -1082,20 +1455,25 @@ function ride(dt,inp){
  const lipLim=1-0.16*sstep(0.5,1,P.thr);
  S.tube=(P.thr>0.72&&S.v>0.35&&S.v<lipLim&&d<95&&W.brk)?1:0;
  if(S.tube){score+=90*dt*mult*(1+0.5*S.crouch);if(!S.inTube){S.inTube=true;S.tubeT=0}S.tubeT+=dt}
- else if(S.inTube){S.inTube=false;if(S.tubeT>0.8){S.tubeOK=1;trick('ТРУБА',Math.round(300+S.tubeT*400))}}
+ else if(S.inTube){S.inTube=false;if(S.tubeT>0.8){S.tubeOK=1;trick(TR('ТРУБА'),Math.round(300+S.tubeT*400))}}
  const sg=Math.sin(S.th)>0?1:-1;S.sgnT+=dt;
- if(sg!==S.lastSgn){if(S.sgnT>0.35){if(sg>0&&S.v<0.35)trick('БОТТОМ-ТЁРН',150);else if(sg<0&&S.v>0.68)trick('ТОП-ТЁРН',250)}S.lastSgn=sg;S.sgnT=0}
- const bk=Math.cos(S.th)<0;if(bk&&!S.back)S.back=true;else if(!bk&&S.back){S.back=false;if(S.v>0.25)trick('КАТБЭК',400)}
+ if(sg!==S.lastSgn){if(S.sgnT>0.35){if(sg>0&&S.v<0.35)trick(TR('БОТТОМ-ТЁРН'),150);else if(sg<0&&S.v>0.68)trick(TR('ТОП-ТЁРН'),250)}S.lastSgn=sg;S.sgnT=0}
+ const bk=Math.cos(S.th)<0;if(bk&&!S.back)S.back=true;else if(!bk&&S.back){S.back=false;if(S.v>0.25)trick(TR('КАТБЭК'),400)}
  if(time-lastTrickT>5){combo=0;mult=1}
  if(W.brk&&d<3)wipe('пена догнала');
  else if(S.v>lipLim&&P.thr>0.5)wipe(drop?'не успел слететь — губа забрала с собой':'накрыло губой');
  else if(S.v>=1&&drop){S.v=0.99;S.th=Math.min(S.th,-0.1)}
  else if(S.v>=1){if(P.thr<0.4&&S.spd>17&&Math.sin(S.th)>0.25){S.air=1;S.airT=0;S.airDur=0.7+S.spd*0.012;S.v=1}else wipe('перевалился через гребень')}
- if(state==='ride'&&S.x>X_CH-60&&!S.air){state='done';stT=0;waves++;trick('КАНАЛ',600+400*W.n)}
+ if(state==='ride'&&S.x>X_CH-60&&!S.air){state='done';stT=0;CLAIM=false;waves++;once('first_wave_completed');trick(TR('КАНАЛ'),600+400*W.n)}
  const n=rate('s',dt,Math.abs(S.steer)>0.25&&S.spd>12?260*Math.abs(S.steer):0);
  for(let i=0;i<n*2;i++){const b=-rnd(0,1.4)-S.spd*dt*Math.random(),q=rnd(2,9);emit(S.pos.x+S.dir.x*b,S.pos.y+S.dir.y*b+0.2,S.pos.z+S.dir.z*b,S.dir.x*S.spd*rnd(0,.45)+S.up.x*q+rnd(-1,1),S.up.y*q+S.dir.y*S.spd*.2+rnd(0,2),S.up.z*q+rnd(-1.5,1.5),rnd(.15,.8),rnd(.1,.34),rnd(.35,1.1),rnd(1.5,4),8,.9)}
 }
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_side=new THREE.Vector3();
+/* arms: in body mode the rider copies yours; after the channel, arms up is a claim */
+let CLAIM=false;
+function claimTick(){if(CLAIM||stT>2.3)return;if(stT>0.5&&!CLAIM)act(TR('Руки вверх!'));if(gst.up||(FING||mode==='tilt')&&(gst.l||gst.r)||mode==='watch'&&gst.up){CLAIM=true;trick(TR('КЛЕЙМ'),400);watchSay('tube')}}
+function armTick(dt){let f=0,b=0;if(mode==='cam'&&T.ok&&(state==='ride'||state==='tow'||state==='done')){f=T.rr||0;b=T.lr||0}
+ if(state==='done'&&CLAIM)f=b=1;const k=1-Math.exp(-dt*10);ARM.f=lerp(ARM.f,f,k);ARM.b=lerp(ARM.b,b,k)}
 function placeSurfer(dt){
  const F=surfFrame(S.x,S.air?1:S.v);
  const dir=new THREE.Vector3(Math.cos(S.th),0,0).addScaledVector(F.tv,Math.sin(S.th)).normalize();
@@ -1115,6 +1493,64 @@ function placeSurfer(dt){
 
 /* camera */
 const TOW=5.2;
+/* rescue. After the fall you are under the foam, come up for air, look for the jet ski and swim to it with your arms.
+   The next wave of the set comes in 16 s: miss the ski and it holds you down again, then the driver comes all the way.
+   Nobody drowns here; it is only about how fast you get out */
+const SWM={ph:'',t:0,x:0,z:0,h:0,ht:0,v:0,ax:0,az:0,go:false,nx:0,held:0,res:0,up:0,al:-1,ar:-1,n:0,tot:0,bob:0};
+const SWHINT={keys:'← и → по очереди — гребите. Чаще одной рукой — поворот в её сторону.',fing:'Касайтесь слева и справа по очереди — гребите. Чаще одной стороной — поворот туда.',
+ cam:'Гребите руками, как кролем: левой, правой. Чаще одной — поворот в её сторону.',watch:'Машите рукой с часами — гребите. К гидроциклу вас развернёт само.',tilt:'Касайтесь слева и справа по очереди — гребите.'};
+function swimStart(){state='swim';stT=0;const P=wp(S.x);Object.assign(SWM,{ph:'under',t:0,x:S.x,z:P.L+9,h:0,ht:0,v:0,go:false,nx:16,held:0,res:0,up:0,al:-1,ar:-1,n:0,tot:0});
+ for(const g of[armL,armR]){g.userData.f.material=body.userData.farmF.material;g.userData.hand.material=body.userData.hdF.material}surfer.visible=false;ski.visible=false;rope.visible=false;$('hud').classList.add('hide');act('');$('swim').classList.remove('hide');$('swH').textContent='';$('swD').textContent='';$('swT').textContent='';$('swArr').style.opacity=0;watchSay('wipe')}
+function swimEnd(){if(state!=='swim')return;$('swim').classList.add('hide');arms1.visible=false;startTear(rideAgain,SWM.res?`${TR(S.why)} · ${nf(score)} · ${TR('до гидроцикла {0} с',SWM.res.toFixed(1))}`:`${TR(S.why)} · ${nf(score)}`)}
+function skiPlace(x,z,yaw,dt,spd){const P=ski.position;P.x=x;P.z=z;const hop=spd>3?Math.max(0,noise1(time*1.7+9))*0.3:0;P.y=surfY(x,z)-0.12+hop+0.08*Math.sin(time*1.6);
+ ski.rotation.set(noise1(time*1.1)*0.05-(spd>3?0.1:0),yaw,0.06*Math.sin(time*1.3)+noise1(time*1.9)*0.05,'YZX');skiMan.rotation.x=0;skiMan.position.y=0;ski.visible=true;
+ if(spd>2){const ca=Math.cos(yaw),sa=Math.sin(yaw);for(let i=0;i<2;i++){const k=rnd(5,11);emit(x-2.3*ca,P.y+.35,z+2.3*sa,-k*ca*.5+rnd(-1,1),rnd(3,7),k*sa*.5+rnd(-1,1),rnd(.25,.7),.5,rnd(.4,.8),2.2,9,.5)}}}
+function swimTick(dt){SWM.t+=dt;SWM.tot+=dt;const g=gst;
+ if(SWM.ph==='under'){SWM.v*=Math.exp(-dt*2);if(Math.random()<dt*30)emit(SWM.x+rnd(-1.5,1.5),rnd(-1,0.3),SWM.z-rnd(0.5,3),rnd(-.5,.5),rnd(1,3),rnd(-.5,.5),rnd(.05,.2),.5,rnd(.5,1.2),1,-2,.6);
+  $('swH').textContent=SWM.held?TR('Вторая волна держит под водой…'):TR('Под пеной… держитесь');
+  if(SWM.t>(SWM.held?2.2:1.9)){SWM.ph='swim';SWM.t=0;postMat.uniforms.flash.value=0.55;wetLens(36);SND.under=0;gasp();
+   if(!SWM.go){const a=rnd(0.35,0.75)*(Math.random()<.5?1:-1);SWM.ax=SWM.x+Math.sin(Math.PI+a)*62;SWM.az=SWM.z-Math.cos(Math.PI+a)*62;ski.position.set(SWM.ax,0,SWM.az);SWM.go=true}
+   $('swH').textContent=TR(SWHINT[mode==='keys'&&FING?'fing':mode]||SWHINT.keys)}
+  return}
+ // the driver: comes in to the edge of the foam (18 m), and all the way after the second wave or after 22 s
+ const dx=ski.position.x-SWM.x,dz=ski.position.z-SWM.z,dist=Math.hypot(dx,dz),stop=SWM.ph==='out'?0:SWM.held||SWM.tot>24?2.6:18;
+ if(SWM.ph==='out'){SWM.up+=dt;const yaw=ski.rotation.y,sp=Math.min(14,SWM.up*7);const nx=ski.position.x+Math.cos(yaw)*sp*dt,nz=ski.position.z-Math.sin(yaw)*sp*dt;skiPlace(nx,nz,yaw,dt,sp);SWM.x=nx-Math.cos(yaw)*1.9;SWM.z=nz+Math.sin(yaw)*1.9;if(SWM.up>2.4)swimEnd();return}
+ {const want=Math.atan2(-dz,-dx),near=dist-stop,sp=near>0.5?clamp(near*0.5,1.5,7):0,yaw=sp?Math.atan2(dz,-dx)+Math.PI:Math.atan2(dz,-dx)+Math.PI+0.3*Math.sin(time*0.4);
+  const k=sp?sp*dt/Math.max(dist,1e-3):0;skiPlace(ski.position.x-dx*k,ski.position.z-dz*k,Math.atan2(-(-dz),-dx),dt,sp)}
+ // strokes
+ if(SWM.ph==='swim'){if(g.l){SWM.al=0;SWM.v=Math.min(2.9,SWM.v+0.8);SWM.ht+=mode==='watch'?0:-0.34;SWM.n++}if(g.r){SWM.ar=0;SWM.v=Math.min(2.9,SWM.v+0.8);SWM.ht+=mode==='watch'?0:0.34;SWM.n++}}
+ const bear=Math.atan2(dx,-dz);if(mode==='watch'||SWM.tot>24)SWM.ht=SWM.ht+clamp(Math.atan2(Math.sin(bear-SWM.ht),Math.cos(bear-SWM.ht)),-1,1)*dt*0.9;
+ SWM.h+=Math.atan2(Math.sin(SWM.ht-SWM.h),Math.cos(SWM.ht-SWM.h))*(1-Math.exp(-dt*5));SWM.v*=Math.exp(-dt*0.85);
+ SWM.x+=Math.sin(SWM.h)*SWM.v*dt;SWM.z+=-Math.cos(SWM.h)*SWM.v*dt;SWM.z=Math.max(SWM.z,wp(SWM.x).L+3); // the foam keeps pushing you off the face
+ for(const s of['al','ar'])if(SWM[s]>=0){const o=SWM[s];SWM[s]+=dt/0.75;if(o<0.42&&SWM[s]>=0.42){const hp=new THREE.Vector3();(s==='al'?armL:armR).userData.hand.getWorldPosition(hp);
+   for(let i=0;i<26;i++)emit(hp.x+rnd(-.2,.2),0.05,hp.z+rnd(-.2,.2),rnd(-1.5,1.5),rnd(1.5,4.5),rnd(-1.5,1.5),rnd(.05,.25),.55,rnd(.35,.7),1.5,9,.5);wetLens(2);stroke(s==='al'?-0.5:0.5)}if(SWM[s]>1)SWM[s]=-1}
+ // the next wave of the set: a wall of foam from the peak
+ SWM.nx-=dt;if(SWM.ph==='swim'&&SWM.nx<5.5){const wz=SWM.z-SWM.nx*11;for(let i=0;i<34;i++){const x=SWM.x+rnd(-45,45);emit(x,rnd(0,3.5),wz+rnd(-2,2),rnd(-1,1),rnd(1,6),rnd(5,11),rnd(2,6),.5,rnd(1,2.2),3,3,.4)}
+  if(SWM.nx<2.5)shake=Math.max(shake,(2.5-SWM.nx)*0.3)}
+ if(SWM.ph==='swim'&&SWM.nx<=0){SWM.ph='under';SWM.t=0;SWM.held++;SWM.nx=14;sfxBoom();postMat.uniforms.flash.value=0.7;wetLens(40);SWM.v=0}
+ const rel=Math.atan2(Math.sin(bear-SWM.h),Math.cos(bear-SWM.h));
+ $('swArr').style.opacity=1;$('swArr').style.transform=`rotate(${rel}rad)`;$('swD').textContent=TR('Гидроцикл: {0} м',Math.max(0,Math.round(dist-1.5)));
+ $('swT').textContent=SWM.ph==='swim'?TR('Следующая волна через {0} с',Math.max(0,Math.ceil(SWM.nx))):'';$('swT').classList.toggle('warn',SWM.nx<5);
+ if(SWM.ph==='swim'&&dist<4.2){SWM.ph='grab';SWM.t=0;$('swH').textContent=TR('Руки вверх — хватайтесь за сани!');watchSay('tube')}
+ if(SWM.ph==='grab'){SWM.v*=Math.exp(-dt*3);if(g.up||g.l||g.r||SWM.t>1.8){SWM.ph='out';SWM.up=0;SWM.res=SWM.tot;$('swH').textContent=TR('Держитесь!');$('swT').textContent='';$('swArr').style.opacity=0;$('swD').textContent='';watchSay('go')}}}
+const _cl=new THREE.Vector3();
+function swimCam(dt){const out=SWM.ph==='out',under=SWM.ph==='under';SWM.bob+=dt;
+ const wy=surfY(SWM.x,SWM.z),bob=0.13*Math.sin(SWM.bob*1.7)+0.07*Math.sin(SWM.bob*2.9+1),y=under?wy-0.25:out?wy+1.55:wy+0.34+bob,h=out?Math.PI/2-ski.rotation.y:SWM.h;
+ camera.position.set(SWM.x,y,SWM.z);_cl.set(SWM.x+Math.sin(h)*20,y+(under?3:out?-1.5:0.35+bob*0.6),SWM.z-Math.cos(h)*20);camera.lookAt(_cl);camera.rotation.z+=0.05*Math.sin(SWM.bob*1.3);
+ const fv=under?82:70;if(Math.abs(camera.fov-fv)>0.05){camera.fov=fv;camera.updateProjectionMatrix()}camF=fv;pMat.uniforms.uScale.value=renderer.domElement.height*0.5/Math.tan(THREE.MathUtils.degToRad(fv/2));
+ armPose(armL,SWM.al,-1);armPose(armR,SWM.ar,1)}
+/* your own arms, seen from your eyes */
+const arms1=new THREE.Group();scene.add(camera);camera.add(arms1);arms1.visible=false;
+function mkArm(){const g=new THREE.Group(),B=body.userData,f=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.072,0.62,10),B.farmF.material),hd=new THREE.Mesh(new THREE.SphereGeometry(0.085,12,9),B.hdF.material);
+ hd.scale.set(1.15,0.45,1.5);g.add(f,hd);g.userData={f,hand:hd};arms1.add(g);return g}
+const armL=mkArm(),armR=mkArm();
+// a stroke: reach high and forward, catch the water ahead, pull down and back out of sight; at rest the forearms lie low in the water
+function armPose(a,p,sd){const U=a.userData,lp=(x,y,t)=>x+(y-x)*t;let hx,hy,hz,ex,ey,ez;
+ if(p<0){const w=0.03*Math.sin(SWM.bob*2+sd);hx=sd*0.3;hy=-0.42+w;hz=-0.75;ex=sd*0.5;ey=-0.62;ez=-0.35}
+ else{const k=[[sd*0.45,-0.75,-0.2,sd*0.55,-0.6,0.05],[sd*0.32,0.32,-0.95,sd*0.42,0.05,-0.55],[sd*0.22,-0.18,-1.15,sd*0.38,-0.05,-0.7],[sd*0.3,-0.5,-0.8,sd*0.45,-0.3,-0.55],[sd*0.42,-0.95,-0.3,sd*0.55,-0.75,0.0]];
+  const q=Math.min(0.999,p)*4,i=Math.floor(q),t=q-i,A=k[i],Bk=k[i+1];[hx,hy,hz,ex,ey,ez]=A.map((v,j)=>lp(v,Bk[j],t*t*(3-2*t)))}
+ const H=new THREE.Vector3(hx,hy,hz),E=new THREE.Vector3(ex,ey,ez);U.f.position.copy(H).add(E).multiplyScalar(0.5);U.f.quaternion.setFromUnitVectors(WUP,H.clone().sub(E).normalize());
+ U.f.scale.set(1,H.distanceTo(E)/0.62,1);U.hand.position.copy(H);U.hand.quaternion.copy(U.f.quaternion)}
 let snapCam=true,shake=0;const camP=new THREE.Vector3(),camT=new THREE.Vector3();let camF=40;
 /* A wave is only as big as the person next to it, so the film is cut around that:
    near — on the rope, close enough to see how tall the rider is: the ruler for everything after;
@@ -1157,7 +1593,7 @@ function updCam(dt,fx,fy,fz){
  camera.position.set(cx,Math.max(cy,q.tube>0.3?cy:surfY(cx,camP.z)+1.4),camP.z);camera.lookAt(camT);
  if(Math.abs(camera.fov-camF)>0.05){camera.fov=camF;camera.updateProjectionMatrix();pMat.uniforms.uScale.value=renderer.domElement.height*0.5/Math.tan(THREE.MathUtils.degToRad(camF/2))}
  if(state==='hero'){const a=0.05+0.5*Math.sin(time*0.35);camera.fov=34;camera.updateProjectionMatrix();camera.position.set(S.pos.x+Math.sin(a)*6.6-1,S.pos.y+2.4,S.pos.z+Math.cos(a)*6.6);camera.lookAt(S.pos.x-1.35,S.pos.y+1.3,S.pos.z);camF=34}
- if(window.NZ&&NZ.dbg){const d=NZ.dbg;camera.position.set(S.pos.x+d[0],S.pos.y+d[1],S.pos.z+d[2]);camera.lookAt(S.pos.x,S.pos.y+2,S.pos.z)}
+ if(window.NZ&&NZ.dbg){const d=NZ.dbg;camera.position.set(S.pos.x+d[0],S.pos.y+d[1],S.pos.z+d[2]);camera.lookAt(S.pos.x+(d[3]||0),S.pos.y+2+(d[4]||0),S.pos.z+(d[5]||0))}
 }
 
 /* ================= FLOW ================= */
@@ -1169,11 +1605,12 @@ document.querySelectorAll('#modes button').forEach(b=>b.onclick=async()=>{
  if(!canRide())return;initAudio();mode=b.dataset.mode;$('menuMsg').textContent='';if(SHARE)resize();
  try{
   if(mode==='cam'){await initCam();$('vf').classList.remove('hide');$('vf').classList.add('big');
-   $('calT').textContent='Встаньте на доску';$('calP').textContent=(SHARE?'Видео остаётся на вашем устройстве. ':'')+'Поставьте телефон горизонтально на полку или стул, отойдите на 2–3 шага, чтобы в кадре были ноги. Стойте лицом к камере или боком, как на доске. Корпус влево — вверх по волне, вправо — вниз. Присел и резко выпрямился — пампинг, доска разгоняется. Обе руки вверх — старт.';CAL.done=false;CAL.still=0;CAL.ref=null;show('calib');state='calib'}
-  else if(mode==='tilt'){await initTilt();$('calT').textContent='Держите телефон как руль';$('calP').textContent='Ровно, экраном к себе. Поворот по часовой — нос доски вниз, против — вверх. Палец на экране — присесть.';show('calib');state='calib'}
+   $('calT').textContent=TR('Встаньте на доску');$('calP').textContent=(SHARE?TR('Видео остаётся на вашем устройстве.')+' ':'')+TR('Поставьте телефон горизонтально на полку или стул, отойдите на 2–3 шага, чтобы в кадре были ноги. Стойте лицом к камере или боком, как на доске. Корпус влево — вверх по волне, вправо — вниз. Присел и резко выпрямился — пампинг, доска разгоняется. Обе руки вверх — старт.');CAL.done=false;CAL.still=0;CAL.ref=null;show('calib');state='calib'}
+  else if(mode==='tilt'){await initTilt();$('calT').textContent=TR('Держите телефон как руль');$('calP').textContent=TR('Ровно, экраном к себе. Поворот по часовой — нос доски вниз, против — вверх. Палец на экране — присесть.');show('calib');state='calib'}
+  else if(mode==='watch'){await initWatch();$('calT').textContent=TR('Вытяните руку с часами');$('calP').textContent=TR('Рука в сторону, вровень с плечом, как на доске. Рука выше — вверх по волне, ниже — вниз. Поверните кулак или коснитесь экрана — присесть. Часы вибрируют, когда пена близко.');CAL.done=false;CAL.still=0;CAL.ref=null;show('calib');state='calib'}
   else startRun();
  }catch(e){console.warn(e);
-  $('menuMsg').textContent=mode==='cam'?SHARE?'Камера не включилась. Разрешите её для этой страницы. Если открыли из WhatsApp, откройте ссылку в Safari или Chrome.':'Камера недоступна. На Mac откройте игру через play.command, на телефоне — по https-адресу, который он показывает, и разрешите камеру.':'Датчики телефона недоступны: нужен адрес https. Играйте касаниями: левая/правая половина экрана.';
+  $('menuMsg').textContent=mode==='watch'?TR('Часы молчат. Откройте NAZARÉ на Apple Watch и нажмите «Старт».'):mode==='cam'?SHARE?TR('Камера не включилась. Разрешите её для этой страницы. Если открыли из WhatsApp, откройте ссылку в Safari или Chrome.'):TR('Камера недоступна. На Mac откройте игру через play.command, на телефоне — по https-адресу, который он показывает, и разрешите камеру.'):TR('Датчики телефона недоступны: нужен адрес https. Играйте касаниями: левая/правая половина экрана.');
   if(mode==='tilt'){mode='keys';setTimeout(startRun,1800)}}
 });
 $('go').onclick=()=>startRun();
@@ -1182,25 +1619,29 @@ const sensI=$('sens');sensI.value=SENS;sensI.oninput=()=>{SENS=+sensI.value;try{
 const markFlip=()=>$('flip').setAttribute('aria-pressed',FLIP);markFlip();
 $('flip').onclick=()=>{FLIP=!FLIP;try{localStorage.setItem('nazare.flip',FLIP?'1':'0')}catch(e){}markFlip()};
 $('recal').onclick=()=>{calibrate();CAL.done=true;CAL.msgT=2};
-function calibTick(dt){const cc=$('calCtl');cc.classList.toggle('hide',mode!=='cam');if(mode!=='cam')return;
+function calibTick(dt){const cc=$('calCtl');const wt=mode==='watch';cc.classList.toggle('hide',mode!=='cam'&&!wt);$('flip').classList.toggle('hide',wt);if(mode!=='cam'&&!wt)return;
  let msg;
- if(!T.ok){CAL.still=0;msg='не вижу вас — встаньте в кадр целиком'}
+ if(wt){if(!watchOn()){CAL.still=0;msg=TR('Часы молчат. Откройте NAZARÉ на Apple Watch и нажмите «Старт».')}
+  else{if(CAL.ref&&Math.abs(WT.e-CAL.ref[0])<0.08&&Math.abs(WT.r-CAL.ref[1])<0.15)CAL.still+=dt;else{CAL.still=0;CAL.ref=[WT.e,WT.r]}
+   if(!CAL.done&&CAL.still>1.2&&Math.abs(WT.e)<.7){calibrate();CAL.done=true;CAL.msgT=2}
+   msg=CAL.done?[TR('поднимите и опустите руку'),WT.ms?TR('связь {0} мс',Math.round(WT.ms)):'',WT.hr?TR('пульс {0}',Math.round(WT.hr)):''].filter(Boolean).join(' · '):TR('держите руку ровно… {0}%',Math.min(100,Math.round(CAL.still/1.2*100)))}}
+ else if(!T.ok){CAL.still=0;msg=TR('не вижу вас — встаньте в кадр целиком')}
  else{const cur=[T.tilt,T.ang,T.cy];
   if(CAL.ref&&Math.abs(cur[0]-CAL.ref[0])<0.04&&Math.abs(cur[1]-CAL.ref[1])<0.05&&Math.abs(cur[2]-CAL.ref[2])<0.03*T.tor)CAL.still+=dt;else{CAL.still=0;CAL.ref=cur}
   if(!CAL.done&&CAL.still>1.2&&!T.hands){calibrate();CAL.done=true;CAL.msgT=2}
-  if(!T.full)msg='отойдите дальше — ноги должны быть в кадре, иначе присед читается по плечам';
-  else if(!CAL.done)msg=`стойте ровно, как на доске… ${Math.min(100,Math.round(CAL.still/1.2*100))}%`;
-  else if(CAL.msgT>0)msg='нейтраль записана — теперь наклонитесь влево и вправо';
-  else msg='наклон корпуса — поворот · присел и выпрямился — разгон · руки вверх — старт'}
+  if(!T.full)msg=TR('отойдите дальше — ноги должны быть в кадре, иначе присед читается по плечам');
+  else if(!CAL.done)msg=TR('стойте ровно, как на доске… {0}%',Math.min(100,Math.round(CAL.still/1.2*100)));
+  else if(CAL.msgT>0)msg=TR('нейтраль записана — теперь наклонитесь влево и вправо');
+  else msg=TR('наклон корпуса — поворот · присел и выпрямился — разгон · руки вверх — старт')}
  CAL.msgT-=dt;$('calS').textContent=msg;
- const r=T.ok&&CAL.done?camInput(dt):{s:0,cv:0},c=$('calM'),g=c.getContext('2d'),W2=c.width,H2=c.height;
+ const r=wt?(CAL.done?(q=>({s:q.s,cv:q.c?1:0}))(watchInput(dt)):{s:0,cv:0}):T.ok&&CAL.done?camInput(dt):{s:0,cv:0},c=$('calM'),g=c.getContext('2d'),W2=c.width,H2=c.height;
  g.clearRect(0,0,W2,H2);g.fillStyle='#8a8a8a';g.font='13px Oswald';g.textBaseline='middle';
- g.textAlign='left';g.fillText('◀ вверх по волне',8,14);g.textAlign='right';g.fillText('вниз ▶',W2-8,14);
+ g.textAlign='left';g.fillText(TR('◀ вверх по волне'),8,14);g.textAlign='right';g.fillText(TR('вниз ▶'),W2-8,14);
  g.strokeStyle='#555';g.strokeRect(8,24,W2-16,14);g.fillStyle='#777';g.fillRect(W2/2-1,22,2,18);
  const sv=clamp(r.s||0,-1,1);g.fillStyle='#e9e9e9';g.fillRect(W2/2,26,sv*(W2/2-10),10);
- g.textAlign='left';g.fillStyle='#8a8a8a';g.fillText('присед',8,52);g.strokeRect(64,46,W2-72,12);
+ g.textAlign='left';g.fillStyle='#8a8a8a';g.fillText(TR('присед'),8,52);g.strokeRect(64,46,W2-72,12);
  g.fillStyle=(r.cv||0)>0.45?'#fff':'#aaa';g.fillRect(66,48,(r.cv||0)*(W2-76),8);
- if(T.pump>0.2){g.fillStyle='#fff';g.textAlign='right';g.fillText('пампинг!',W2-10,52)}}
+ if(T.pump>0.2){g.fillStyle='#fff';g.textAlign='right';g.fillText(TR('пампинг!'),W2-10,52)}}
 const chrB=[...document.querySelectorAll('.chr')],markChr=()=>chrB.forEach(b=>b.setAttribute('aria-pressed',b.dataset.char===CHAR));
 chrB.forEach(b=>b.onclick=()=>{if(b.dataset.char==='me'){openHero();return}applyChar(b.dataset.char);markChr()});markChr();
 let prevChar='ze',heroPose=null,hStream=null;
@@ -1211,23 +1652,23 @@ function closeHero(){stopHCam();markChr();show('menu');state='menu';stT=0;snapCa
 $('hOk').onclick=()=>{if(HERO)applyChar('me');closeHero()};
 $('hDel').onclick=()=>{HERO=null;try{localStorage.removeItem('nazare.hero')}catch(e){}applyChar(prevChar==='me'?'ze':prevChar);closeHero()};
 $('hLong').onchange=()=>{if(HERO){HERO.long=$('hLong').checked;saveHero();applyChar('me')}};
-function saveHero(){try{localStorage.setItem('nazare.hero',JSON.stringify(HERO))}catch(e){hMsg('Герой готов, но браузер не дал его сохранить: он проживёт до закрытия страницы.')}}
+function saveHero(){try{localStorage.setItem('nazare.hero',JSON.stringify(HERO))}catch(e){hMsg(TR('Герой готов, но браузер не дал его сохранить: он проживёт до закрытия страницы.'))}}
 $('hPick').onclick=()=>$('hFile').click();
-$('hFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const im=await createImageBitmap(f,{imageOrientation:'from-image'});await makeHero(im,im.width,im.height)}catch(x){console.warn(x);hMsg('Это фото не открылось. Попробуйте JPG или PNG.')}};
-$('hShot').onclick=async()=>{try{stopHCam();hMsg('Включаю камеру…');hStream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:960},facingMode:'user'},audio:false});
-  const v=$('hvid');v.srcObject=hStream;v.classList.remove('hide');await v.play();hMsg('Отойдите, чтобы попасть в кадр целиком. Руки чуть в стороны.');
+$('hFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const im=await createImageBitmap(f,{imageOrientation:'from-image'});await makeHero(im,im.width,im.height)}catch(x){console.warn(x);hMsg(TR('Это фото не открылось. Попробуйте JPG или PNG.'))}};
+$('hShot').onclick=async()=>{try{stopHCam();hMsg(TR('Включаю камеру…'));hStream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:960},facingMode:'user'},audio:false});
+  const v=$('hvid');v.srcObject=hStream;v.classList.remove('hide');await v.play();hMsg(TR('Отойдите, чтобы попасть в кадр целиком. Руки чуть в стороны.'));
   for(let i=6;i>0;i--){$('hcnt').textContent=i;await new Promise(r=>setTimeout(r,1000));if(!hStream)return}
   const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);stopHCam();await makeHero(c,c.width,c.height)}
- catch(x){console.warn(x);stopHCam();hMsg('Камера недоступна. Выберите готовое фото.')}};
+ catch(x){console.warn(x);stopHCam();hMsg(TR('Камера недоступна. Выберите готовое фото.'))}};
 async function makeHero(src,w,h){
- hMsg('Проявляю снимок…');
+ hMsg(TR('Проявляю снимок…'));
  if(!heroPose){const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',V=await import(base+'/vision_bundle.mjs'),fs=await V.FilesetResolver.forVisionTasks(base+'/wasm');
   heroPose=await V.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:1})}
  const k=Math.min(1,1400/Math.max(w,h)),c=document.createElement('canvas');c.width=w=Math.round(w*k);c.height=h=Math.round(h*k);const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,w,h);
  const r=heroPose.detect(c),lm=r.landmarks&&r.landmarks[0];
- if(!lm||(lm[0].visibility??1)<0.5){hMsg('Не нашёл человека на фото. Нужен снимок лицом к камере, при хорошем свете.');return false}
+ if(!lm||(lm[0].visibility??1)<0.5){hMsg(TR('Не нашёл человека на фото. Нужен снимок лицом к камере, при хорошем свете.'));return false}
  const H=heroFrom(g,w,h,lm);H.long=$('hLong').checked;HERO=H;saveHero();loadHero();applyChar('me');$('hOk').disabled=false;$('hDel').classList.remove('hide');
- hMsg(H.full?'Готово. Это вы на волне.':'Готово, но ноги не попали в кадр: низ одежды я додумал. Можно переснять в полный рост.');return true}
+ hMsg(H.full?TR('Готово. Это вы на волне.'):TR('Готово, но ноги не попали в кадр: низ одежды я додумал. Можно переснять в полный рост.'));return true}
 /* lm: 33 pose points, normalised */
 function heroFrom(g,w,h,lm){
  const P=i=>({x:lm[i].x*w,y:lm[i].y*h,v:lm[i].visibility??1}),mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2,v:Math.min(a.v,b.v)}),lp=(a,b,t)=>({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),v:Math.min(a.v,b.v)});
@@ -1248,41 +1689,50 @@ function heroFrom(g,w,h,lm){
  return{face,chest,full,bald:Math.abs(hairT-skin)<0.07,build:clamp(sw/tor/0.74,0.88,1.28),tone:{skin:clamp(skin*clamp(0.56/Math.max(skin,.15),.7,1.9),.3,.7),hair:st(hairT*0.8),shirt:st(shirt),sleeve:st(sleeve),trunk:st(trunk),shin:st(shin),foot:st(skin*0.9)}}}
 /* archive of giants */
 let SW=[],selSw=null;
-const dshort=t=>new Date(t.slice(0,10)+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+const dshort=t=>new Date(t.slice(0,10)+'T12:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'short'});
 const range=e=>{const a=e.start.slice(0,10),b=e.end.slice(0,10),y=e.peak.slice(0,4);return(a===b?dshort(a):`${dshort(a)} — ${dshort(b)}`)+' '+y};
 const swKey=e=>'arch:'+e.peak.slice(0,10);
 const safeUrl=u=>/^https:\/\//.test(u)?u:'#';
-async function openArchive(){show('arch');$('archList').textContent='Читаю записи буя…';$('archInfo').innerHTML='';
+async function openArchive(){show('arch');$('archList').textContent=TR('Читаю записи буя…');$('archInfo').innerHTML='';
  const [d]=await Promise.all([getJ('/api/swells'),loadRides()]);SW=d&&d.swells||[];
- if(!SW.length){$('archList').textContent='Архив буя сейчас недоступен. Проверьте интернет и что игра открыта через play.command.';return}
- renderArch();selectSw(SW.find(e=>e.note)||SW[0])}
-function bestOf(key){const r=rides.filter(x=>x.swell===key).sort((a,b)=>b.score-a.score)[0];return r?`${esc(r.name)} ${(+r.score).toLocaleString('ru-RU')}`:'никто ещё не катался'}
-function renderArch(){$('archList').innerHTML=SW.map((e,i)=>`<button data-i="${i}" aria-pressed="${e===selSw}"><span><b>${esc(range(e))}</b>${e.note?' · '+esc(e.note.title):''}</span><small>до ${Math.round(e.face)} м · ${e.tp?e.tp.toFixed(0)+' с':''} · ${bestOf(swKey(e))}</small></button>`).join('');
+ if(!SWM.length){$('archList').textContent=TR('Архив буя сейчас недоступен. Проверьте интернет и что игра открыта через play.command.');return}
+ renderArch();selectSw(SWM.find(e=>swKey(e)===ARCH.key)||SWM.find(e=>e.note)||SW[0]);track('archive_opened')}
+function bestOf(key){const r=rides.filter(x=>x.swell===key).sort((a,b)=>b.score-a.score)[0];return r?`${esc(r.name)} ${nf(+r.score)}`:TR('никто ещё не катался')}
+const noteOf=e=>{const n=e.note;if(!n)return null;const v=n[LANG];return v?{...n,title:v.title,text:v.text,links:n.links.map((l,i)=>({...l,label:v.labels[i]||l.label}))}:n};
+function renderArch(){$('archList').innerHTML=SWM.map((e,i)=>`<button data-i="${i}" aria-pressed="${e===selSw}"><span><b>${esc(range(e))}</b>${e.note?' · '+esc(noteOf(e).title):''}</span><small>${TR('в игре {0} м',Math.round(e.face))} · ${e.tp?TR('{0} с',e.tp.toFixed(0)):''} · ${bestOf(swKey(e))}</small></button>`).join('');
  $('archList').querySelectorAll('button').forEach(b=>b.onclick=()=>selectSw(SW[+b.dataset.i]))}
-function selectSw(e){selSw=e;renderArch();$('archGo').disabled=!e;if(!e)return;const n=e.note;
+function selectSw(e){selSw=e;renderArch();$('archGo').disabled=!e;if(!e)return;const n=noteOf(e);
  const list=rides.filter(x=>x.swell===swKey(e)).sort((a,b)=>b.score-a.score).slice(0,5);
- $('archInfo').innerHTML=`<h3>${esc(n?n.title:'Массив '+range(e))}</h3>`
-  +`<div>Буй: пик ${esc(dshort(e.peak))} в ${esc(e.peak.slice(11))} — значительная высота ${e.hs.toFixed(1)} м${e.hmax?`, максимальная ${e.hmax.toFixed(1)} м`:''}${e.tp?`, период ${e.tp.toFixed(1)} с`:''}. У Praia do Norte — около <b>${Math.round(e.face)} м</b>. Гигантские волны шли ${e.hours} ч.</div>`
+ $('archInfo').innerHTML=`<h3>${esc(n?n.title:TR('Массив {0}',range(e)))}</h3>`
+  +`<div>${esc(TR('Буй: пик {0} в {1} — значительная высота {2} м',dshort(e.peak),e.peak.slice(11),e.hs.toFixed(1)))}${e.hmax?', '+TR('максимальная {0} м',e.hmax.toFixed(1)):''}${e.tp?', '+TR('период {0} с',e.tp.toFixed(1)):''}. <b>${TR('Волна в игре — около {0} м, симуляция.',Math.round(e.face))}</b> ${TR('Гигантские волны шли {0} ч.',e.hours)}</div>`
   +sparkline(e.series)
-  +(n?`<p>${esc(n.text)}</p>`+(n.riders&&n.riders.length?`<div><b>В воде:</b> ${n.riders.map(esc).join(', ')}</div>`:'')
+  +(n?`<p>${esc(n.text)}</p>`+(n.riders&&n.riders.length?`<div><b>${TR('В воде:')}</b> ${n.riders.map(esc).join(', ')}</div>`:'')
    +`<ul>${(n.links||[]).map(l=>`<li><a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join('')}</ul>`
-   :`<ul><li><a href="https://www.youtube.com/results?search_query=${encodeURIComponent('Nazaré '+e.peak.slice(0,10))}" target="_blank" rel="noopener">Искать ролики этого дня на YouTube</a></li></ul>`)
-  +(list.length?logHTML(list,'Журнал этого массива'):'<p>Журнал этого массива пуст — будьте первым.</p>')}
+   :`<ul><li><a href="https://www.youtube.com/results?search_query=${encodeURIComponent('Nazaré '+e.peak.slice(0,10))}" target="_blank" rel="noopener">${TR('Искать ролики этого дня на YouTube')}</a></li></ul>`)
+  +(list.length?logHTML(list,TR('Журнал этого массива')):`<p>${TR('Журнал этого массива пуст — будьте первым.')}</p>`)}
 $('practice').onclick=openArchive;
-if(SHARE){document.body.classList.add('share');if(SHARE.cam)document.body.classList.add('cam');const e=SHARE.swells.find(x=>x.peak.startsWith('2026-01-28'))||SHARE.swells[0];Object.assign(ARCH,{key:swKey(e),label:range(e),face:e.face,tp:e.tp||14,peak:e.peak});practice=true;
- const b=document.querySelector('[data-mode=keys]');b.querySelector('b').textContent=SHARE.cam?(FING?'Пальцы':'Клавиши'):'Поехали';b.querySelector('span').textContent=FING?'палец слева — вверх, справа — вниз, оба — присесть':'← вверх, → вниз, ↓ присесть';renderForecast()}
+const setArch=e=>{Object.assign(ARCH,{key:swKey(e),label:range(e),face:e.face,tp:e.tp||14,peak:e.peak,e});practice=true};
+/* a link from a friend: ?w=2026-01-28 picks the swell, &s=729 is the score to beat */
+let DARE=0;
+function shareTexts(){if(!SHARE)return;const b=document.querySelector('[data-mode=keys]');b.querySelector('b').textContent=SHARE.cam?TR(FING?'Пальцы':'Клавиши'):TR('Поехали');b.querySelector('span').textContent=TR(FING?'палец слева — вверх, справа — вниз, оба — присесть':'← вверх, → вниз, ↓ присесть')}
+if(SHARE){document.body.classList.add('share');if(SHARE.cam)document.body.classList.add('cam');if(NET)document.body.classList.add('net');
+ const q=new URLSearchParams(location.search),w=/^\d{4}-\d\d-\d\d$/.test(q.get('w')||'')&&SHARE.swells.find(x=>x.peak.startsWith(q.get('w')));
+ setArch(w||SHARE.swells.find(x=>x.peak.startsWith('2026-01-28'))||SHARE.swells[0]);if(w){stayArch=true;DARE=clamp(parseInt(q.get('s'))||0,0,999999)}shareTexts()}
+$('golive').onclick=()=>{stayArch=false;DARE=0;renderForecast()};
 $('archBack').onclick=()=>show('menu');
-$('archGo').onclick=()=>{const e=selSw;if(!e)return;Object.assign(ARCH,{key:swKey(e),label:range(e),face:e.face,tp:e.tp||14,peak:e.peak});practice=true;show('menu');
- if(!SHARE)$('menuMsg').textContent=`Тренировка: массив ${ARCH.label} — волна около ${Math.round(ARCH.face)} м, период ${ARCH.tp.toFixed(1)} с. Результат пойдёт в журнал этого массива. Выберите управление.`;renderForecast()};
+$('archGo').onclick=()=>{const e=selSw;if(!e)return;setArch(e);stayArch=!!SHARE;DARE=0;show('menu');
+ if(!SHARE)$('menuMsg').textContent=TR('Тренировка: массив {0} — волна около {1} м, период {2} с. Результат пойдёт в журнал этого массива. Выберите управление.',ARCH.label,Math.round(ARCH.face),ARCH.tp.toFixed(1));renderForecast()};
 $('again').onclick=()=>startRun();
-$('esc').onclick=()=>$('toMenu').click();addEventListener('keydown',e=>{if(e.code==='Escape'&&tearT<0&&(state==='ride'||state==='tow'||state==='over'))$('toMenu').click()});
-$('toMenu').onclick=()=>{if(SHARE&&mode==='cam'){mode='keys';if(vid.srcObject){vid.srcObject.getTracks().forEach(t=>t.stop());vid.srcObject=null}resize()}state='menu';show('menu');$('hud').classList.add('hide');$('vf').classList.add('hide');loadForecast()};
+$('esc').onclick=()=>$('toMenu').click();$('swSkip').onclick=()=>{if(SWM.ph!=='out'){SWM.res=0}swimEnd()};addEventListener('keydown',e=>{if(e.code==='Escape'&&tearT<0&&(state==='ride'||state==='tow'||state==='over'||state==='swim'))$('toMenu').click()});
+$('toMenu').onclick=()=>{$('swim').classList.add('hide');if(SHARE&&mode==='cam'){mode='keys';if(vid.srcObject){vid.srcObject.getTracks().forEach(t=>t.stop());vid.srcObject=null}resize()}state='menu';runT=null;show('menu');$('hud').classList.add('hide');$('vf').classList.add('hide');renderForecast();loadForecast()};
 let wake=null;async function keepAwake(){try{if(navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&state!=='menu')keepAwake()});
 function startRun(){
  keepAwake();if(matchMedia('(pointer:coarse)').matches&&document.fullscreenEnabled&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});
  if(!canRide()){state='menu';show('menu');$('hud').classList.add('hide');return}
- $('cap').textContent=practice&&FC.state!=='open'?`ТРЕНИРОВКА · АРХИВ ${ARCH.label.toUpperCase()}`:'NAZARÉ · PRAIA DO NORTE';
+ runT=null;runT=training();
+ $('cap').textContent=training()?TR('ТРЕНИРОВКА · АРХИВ {0}',ARCH.label.toUpperCase()):TEST?'NAZARÉ · PRAIA DO NORTE':TR('ЖИВОЙ ОКЕАН · {0}',dshort(lisbonKey(new Date())).toUpperCase());
+ runs++;try{localStorage.setItem('nazare.runs',runs)}catch(e){}shotP=0;WT.hrMax=0;track(training()?'training_started':'live_started',{mode});if(runs===2)track('second_attempt_started');
  initAudio();score=0;waves=0;combo=0;mult=1;show(null);$('vf').classList.toggle('big',false);
  $('vf').classList.toggle('hide',mode!=='cam');resetWave(1);state='leader';stT=0;$('leader').classList.remove('hide');beeped=false;
 }
@@ -1297,19 +1747,18 @@ function drawLeader(t){
  lx.strokeStyle='#eee';lx.lineWidth=4;for(const r of[R,R*0.82]){lx.beginPath();lx.arc(cx,cy,r,0,7);lx.stroke()}
  lx.fillStyle='#0b0b0b';lx.font=`700 ${R*1.25}px Oswald`;lx.textAlign='center';lx.textBaseline='middle';if(n>=2)lx.fillText(n,cx,cy+R*0.06);
 }
-function interTitle(){
- show('inter');$('iA').textContent=`Волна ${W.n} — позади. Сет идёт дальше.`;
- $('iB').textContent=`Волна ${W.n+1}`;$('iC').textContent=`около ${Math.round(clamp((practice&&FC.state!=='open'?(ARCH.face||16):FC.nowFace>=MIN_FACE?FC.nowFace:16)*(0.82+0.08*(W.n+1)),8,36))} метров. Пена быстрее.`;
-}
 function gameOver(){
  state='over';stT=0;show('over');$('hud').classList.add('hide');
  if(score>best){best=Math.round(score);try{localStorage.setItem('nazare.best',best)}catch(e){}}
- $('oWhy').textContent=S.why;$('oScore').textContent=Math.round(score).toLocaleString('ru-RU');$('oWaves').textContent=waves;$('oBest').textContent=best.toLocaleString('ru-RU');
- $('bestM').textContent=best?best.toLocaleString('ru-RU'):'—';
- $('oHint').textContent=!canRide()&&!TEST?'Окно закрылось — океан снова спит.':practice&&FC.state!=='open'?'Тренировка на архивном массиве. '+(mode==='cam'?'Обе руки вверх — ещё волна.':FING?'':'Enter — ещё волна.'):mode==='cam'?'Поднимите обе руки, чтобы прыгнуть на следующую волну. Или Enter.':'Enter — ещё волна.';
- $('again').disabled=!canRide();
- saveRide();
+ $('bestM').textContent=best?nf(best):'—';
+ lastRes={score:Math.round(score),waves,why:S.why,face:Math.round(W.Hm),live:!training(),key:training()?ARCH.key:'',label:training()?ARCH.label:dshort(lisbonKey(new Date())),shot:shotP?grab(shotC):null,hr:Math.round(WT.hrMax),rescue:SWM.res};SWM.res=0;
+ track('ride_ended',{score:lastRes.score,waves,mode,why:S.why,live:lastRes.live});if(S.why!==OKWHY)once('first_wipeout');
+ $('again').disabled=!canRide();renderOver();saveRide();
 }
+function renderOver(){const r=lastRes;if(!r)return;
+ $('oT').textContent=r.why===OKWHY?'NAZARÉ':'WIPEOUT';$('oWhy').textContent=TR(r.why);$('oScore').textContent=nf(r.score);$('oWaves').textContent=r.waves;$('oBest').textContent=nf(best);
+ $('oHint').textContent=!canRide()&&!TEST?TR('Окно закрылось — океан снова спит.'):(r.live?TR('Живой океан, {0}.',r.label):TR('Тренировка на архивном массиве.'))+' '+(mode==='cam'?TR('Обе руки вверх — ещё волна.'):FING?'':TR('Enter — ещё волна.'))+(r.hr?' '+TR('Пульс до {0}.',r.hr):'')+(r.rescue?' '+TR('До гидроцикла: {0} с.',r.rescue.toFixed(1)):'');
+ makePoster()}
 /* ride log: every run during a real window goes to the journal on the local server */
 const nameI=$('rname');try{nameI.value=localStorage.getItem('nazare.name')||''}catch(e){}
 nameI.addEventListener('input',()=>{try{localStorage.setItem('nazare.name',nameI.value.trim())}catch(e){}});
@@ -1317,21 +1766,21 @@ nameI.addEventListener('keydown',e=>e.stopPropagation());
 let rides=[],lastRide=null;
 const swellKey=()=>lisbonKey(new Date()).slice(0,10);
 async function saveRide(){
- if(score<1||TEST)return;const pr=practice&&FC.state!=='open';const body={name:nameI.value.trim()||'Аноним',score:Math.round(score),waves,face:W.Hm,mode,why:S.why,swell:pr?ARCH.key:swellKey(),kind:pr?'practice':'live',char:CHAR};
+ if(score<1||TEST)return;const pr=training();const body={name:nameI.value.trim()||TR('Аноним'),score:Math.round(score),waves,face:W.Hm,mode,why:S.why,swell:pr?ARCH.key:swellKey(),kind:pr?'practice':'live',char:CHAR};
  if(SHARE){try{lastRide={...body,at:new Date().toISOString()};localStorage.setItem('nazare.rides',JSON.stringify([...LR(),lastRide].slice(-60)))}catch(e){}}
  else try{const r=await fetch('/api/rides',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(r.ok)lastRide=await r.json()}catch(e){}
  await loadRides();
 }
 async function loadRides(){const r=await getJ('/api/rides');if(Array.isArray(r))rides=r;renderLog()}
-function logHTML(list,title){if(!list.length)return'';return `<h3>${esc(title)}</h3><ol>`+list.map(r=>`<li class="${lastRide&&r.at===lastRide.at&&r.name===lastRide.name?'me':''}">${esc(r.name)} — ${(+r.score).toLocaleString('ru-RU')} очков, ${+r.waves} волн, волна ${Math.round(+r.face)} м</li>`).join('')+'</ol>'}
+function logHTML(list,title){if(!list.length)return'';return `<h3>${esc(title)}</h3><ol>`+list.map(r=>`<li class="${lastRide&&r.at===lastRide.at&&r.name===lastRide.name?'me':''}">${esc(TR('{0} — {1} очков, волн: {2}, симуляция волны {3} м',r.name,nf(+r.score),+r.waves,Math.round(+r.face)))}</li>`).join('')+'</ol>'}
 function renderLog(){
- const pr=practice&&FC.state!=='open',today=swellKey(),day=rides.filter(r=>r.swell===(pr?ARCH.key:today)).sort((a,b)=>b.score-a.score),riders=new Set(day.map(r=>r.name));
+ const pr=training(),today=swellKey(),day=rides.filter(r=>r.swell===(pr?ARCH.key:today)).sort((a,b)=>b.score-a.score),riders=new Set(day.map(r=>r.name));
  const all=rides.filter(r=>r.kind!=='practice'&&!String(r.swell).startsWith('arch:')).sort((a,b)=>b.score-a.score).slice(0,5);
- $('oLog').innerHTML=logHTML(day.slice(0,5),pr?`Журнал массива ${ARCH.label}`:`Журнал заездов, ${new Date(today+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}`);
- $('log').innerHTML=day.length?logHTML(day.slice(0,3),`Сегодня в воде: ${riders.size} ${riders.size===1?'райдер':'райдеров'}`):logHTML(all,'Лучшие заезды прошлых свеллов');
+ $('oLog').innerHTML=logHTML(day.slice(0,5),pr?TR('Журнал массива {0}',ARCH.label):TR('Журнал заездов, {0}',new Date(today+'T12:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long'})));
+ $('log').innerHTML=day.length?logHTML(day.slice(0,3),pr?TR('Журнал массива {0}',ARCH.label):TR('Сегодня в воде: {0}',riders.size)):logHTML(all,TR('Лучшие заезды прошлых свеллов'));
 }
 loadRides();
-$('bestM').textContent=best?best.toLocaleString('ru-RU'):'—';
+$('bestM').textContent=best?nf(best):'—';
 
 /* ================= MAP =================
    A chart of the spot in the same noir: the canyon funnels the swell into Praia do Norte,
@@ -1349,7 +1798,7 @@ function buildMapBase(){mapBase.width=MW*2;mapBase.height=MH*2;const c=mapBase.g
   for(let i=40;i>=0;i--){const t=i/40,p=ax(t),k=w*(1-0.75*t**1.6);c.lineTo(p.x,p.y+k)}
   c.strokeStyle=`rgba(225,225,225,${0.18+0.5*(52-w)/45})`;c.lineWidth=.7;c.setLineDash(w>30?[2,2]:[]);c.stroke();c.setLineDash([]);
   c.fillStyle='rgba(200,200,200,.45)';c.font='300 6px Oswald';c.fillText('−'+lab,ax(.15).x,ax(.15).y-w*(1-0.75*.15**1.6)-1.5)}
- c.save();c.translate(42,262);c.rotate(-0.16);c.fillStyle='rgba(235,235,235,.75)';c.font='600 8px Oswald';c.fillText('К А Н Ь О Н   Н А З А Р Е',0,0);c.restore();
+ c.save();c.translate(42,262);c.rotate(-0.16);c.fillStyle='rgba(235,235,235,.75)';c.font='600 8px Oswald';c.fillText(TR('К А Н Ь О Н   Н А З А Р Е'),0,0);c.restore();
  // land with engraved hatching
  c.beginPath();c.moveTo(MW,0);for(let y=0;y<=MH;y+=2)c.lineTo(coastX(y),y);c.lineTo(MW,MH);c.closePath();
  c.fillStyle='#bdbdbd';c.fill();c.save();c.clip();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=.6;for(let k=-MH;k<MW+MH;k+=4){c.beginPath();c.moveTo(k,0);c.lineTo(k+MH,MH);c.stroke()}c.restore();
@@ -1363,8 +1812,8 @@ function buildMapBase(){mapBase.width=MW*2;mapBase.height=MH*2;const c=mapBase.g
  c.save();c.translate(218,120);c.rotate(Math.PI/2);c.fillStyle='#111';c.font='600 9px Oswald';c.fillText('PRAIA DO NORTE',-34,0);c.restore();
  c.fillStyle='#111';c.font='600 8px Oswald';c.fillText('Nazaré',214,286);c.font='300 7px Oswald';c.fillText('Sítio',206,226);
  // north arrow + scale (1 px ≈ 6.5 m)
- c.fillStyle='#eee';c.strokeStyle='#eee';c.lineWidth=1;c.beginPath();c.moveTo(14,30);c.lineTo(19,16);c.lineTo(24,30);c.lineTo(19,26);c.closePath();c.fill();c.font='600 8px Oswald';c.fillText('С',16,12);
- c.beginPath();c.moveTo(12,288);c.lineTo(89,288);c.moveTo(12,285);c.lineTo(12,291);c.moveTo(89,285);c.lineTo(89,291);c.stroke();c.font='300 7px Oswald';c.fillText('500 м',40,284);
+ c.fillStyle='#eee';c.strokeStyle='#eee';c.lineWidth=1;c.beginPath();c.moveTo(14,30);c.lineTo(19,16);c.lineTo(24,30);c.lineTo(19,26);c.closePath();c.fill();c.font='600 8px Oswald';c.fillText(TR('С'),16,12);
+ c.beginPath();c.moveTo(12,288);c.lineTo(89,288);c.moveTo(12,285);c.lineTo(12,291);c.moveTo(89,285);c.lineTo(89,291);c.stroke();c.font='300 7px Oswald';c.fillText(TR('500 м'),40,284);
  c.strokeStyle='rgba(240,240,240,.7)';c.strokeRect(.5,.5,MW-1,MH-1)}
 setTimeout(buildMapBase,300);
 function drawMap(){
@@ -1378,29 +1827,29 @@ function drawMap(){
  mx.lineWidth=2.4;mx.strokeStyle='#f4f4f4';mx.beginPath();for(let y=yb;y<=y1;y+=2)mx.lineTo(lineX(y),y);mx.stroke();
  mx.lineWidth=5;mx.strokeStyle='rgba(240,240,240,.45)';mx.setLineDash([2,2]);mx.beginPath();for(let y=y0;y<=yb;y+=2)mx.lineTo(lineX(y)+2,y);mx.stroke();mx.setLineDash([]);
  // channel next to the fort
- mx.fillStyle='rgba(240,240,240,.8)';mx.font='300 7px Oswald';mx.fillText('канал',lineX(y1)-30,y1+12);
+ mx.fillStyle='rgba(240,240,240,.8)';mx.font='300 7px Oswald';mx.fillText(TR('канал'),lineX(y1)-30,y1+12);
  // rider
  const ry=lineY(clamp(S.x,XL,X_CH)),rx=lineX(ry)-3+6*(S.v-0.5);
  if(Math.sin(time*9)>-0.4){mx.fillStyle='#fff';mx.beginPath();mx.arc(rx,ry,3.2,0,7);mx.fill();mx.strokeStyle='#000';mx.lineWidth=1;mx.stroke()}
  const toLH=Math.max(0,Math.round((X_CH+112-S.x)));
- mx.fillStyle='rgba(0,0,0,.7)';mx.fillRect(34,4,146,24);mx.fillStyle='#f2f2f2';mx.font='600 9px Oswald';mx.fillText(`до маяка ${toLH} м`,39,15);
- mx.font='300 7px Oswald';mx.fillText(`волна ${Math.round(W.Hm)} м · пена ${Math.max(0,Math.round(S.x-W.bx))} м позади`,39,24)}
+ mx.fillStyle='rgba(0,0,0,.7)';mx.fillRect(34,4,146,24);mx.fillStyle='#f2f2f2';mx.font='600 9px Oswald';mx.fillText(TR('до маяка {0} м',toLH),39,15);
+ mx.font='300 7px Oswald';mx.fillText(TR('волна {0} м · пена {1} м позади',Math.round(W.Hm),Math.max(0,Math.round(S.x-W.bx))),39,24)}
 
 /* ================= HUD ================= */
 let hudN=0;
 function hud(){
  if(++hudN%3)return;
- $('score').textContent=Math.round(score).toLocaleString('ru-RU');$('mult').textContent=mult>1?`×${mult} комбо`:'';
- $('spd').textContent=`${Math.round(S.spd*3.6)} км/ч`;$('dist').textContent=`до канала ${Math.max(0,Math.round(X_CH-60-S.x))} м`;
- $('wv').textContent=`волна ${W.n} · ${Math.round(W.Hm)} м`;
- const g=S.x-W.bx;$('foamI').style.width=clamp(g/140,0,1)*100+'%';$('foamT').textContent=`пена в ${Math.max(0,Math.round(g))} м`;$('foam').classList.toggle('warn',g<18);
+ $('score').textContent=nf(score);$('mult').textContent=mult>1?TR('×{0} комбо',mult):'';
+ $('spd').textContent=TR('{0} км/ч',Math.round(S.spd*3.6));$('dist').textContent=TR('до канала {0} м',Math.max(0,Math.round(X_CH-60-S.x)));
+ $('wv').textContent=TR('волна {0} · {1} м · симуляция',W.n,Math.round(W.Hm));
+ const g=S.x-W.bx;$('foamI').style.width=clamp(g/140,0,1)*100+'%';$('foamT').textContent=TR('пена в {0} м',Math.max(0,Math.round(g)));$('foam').classList.toggle('warn',g<18);
  $('board').style.transform=`rotate(${S.steer*35}deg)`;$('crouchDot').setAttribute('r',3+S.crouch*4);
- drawMap();$('gaugeT').textContent=mode==='cam'?(T.ok?(time-(S.pumpT||-9)<0.4?'пампинг!':'тело'):'не вижу вас'):mode==='tilt'?'телефон':(FING?'пальцы':'клавиши');
+ drawMap();$('gaugeT').textContent=mode==='cam'?(T.ok?(time-(S.pumpT||-9)<0.4?TR('пампинг!'):TR('тело')):TR('не вижу вас')):mode==='tilt'?TR('телефон'):mode==='watch'?(!watchOn()?TR('часы молчат'):WT.hr?TR('пульс {0}',Math.round(WT.hr)):TR('часы')):(FING?TR('пальцы'):TR('клавиши'));
 }
 const vfc=$('vfc'),vx=vfc.getContext('2d');
 function vfDraw(){
  if(mode!=='cam'||$('vf').classList.contains('hide'))return;
- vx.clearRect(0,0,160,120);$('vfmsg').textContent=T.ok?(state==='calib'&&T.hands?'руки вверх — поехали!':T.full?(T.cr>0.45?'присед':''):'отойдите — нужны ноги в кадре'):'не вижу вас — отойдите';
+ vx.clearRect(0,0,160,120);$('vfmsg').textContent=T.ok?(state==='calib'&&T.hands?TR('руки вверх — поехали!'):T.full?(T.cr>0.45?TR('присед'):''):TR('отойдите — нужны ноги в кадре')):TR('не вижу вас — отойдите');
  if(!T.lm)return;const L=T.lm,P=i=>[L[i].x*160,L[i].y*120];
  vx.strokeStyle='#fff';vx.lineWidth=2;vx.beginPath();
  for(const[a,b]of[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]]){if((L[a].visibility??1)<.3||(L[b].visibility??1)<.3)continue;const A=P(a),B=P(b);vx.moveTo(...A);vx.lineTo(...B)}vx.stroke();
@@ -1408,10 +1857,13 @@ function vfDraw(){
 }
 
 /* ================= LOOP ================= */
+/* an upright phone: menus fill the screen as they are, only the film itself is turned on its side */
+const isCard=()=>state==='menu'||state==='over'||state==='calib'||state==='hero';let wasCard=true;
 function resize(){
- turned=!!SHARE&&mode!=='cam'&&innerHeight>innerWidth&&innerWidth<820;document.body.classList.toggle('turned',turned);
- const w0=turned?innerHeight:innerWidth,h0=turned?innerWidth:innerHeight;let w=w0,h=w0/ASPECT;if(h>h0){h=h0;w=h0*ASPECT}
- w=Math.floor(w);h=Math.floor(h);frame.style.width=w+'px';frame.style.height=h+'px';
+ const up=!!SHARE&&innerHeight>innerWidth&&innerWidth<820,tall=up&&isCard();turned=up&&!tall&&mode!=='cam';wasCard=isCard();
+ document.body.classList.toggle('turned',turned);document.body.classList.toggle('tall',tall);
+ const w0=turned?innerHeight:innerWidth,h0=turned?innerWidth:innerHeight;let w=w0,h=w0/ASPECT;if(h>h0){h=h0;w=h0*ASPECT}if(tall){w=w0;h=h0}
+ w=Math.floor(w);h=Math.floor(h);document.body.classList.toggle('low',h<480);frame.style.width=w+'px';frame.style.height=h+'px';
  renderer.setSize(w,h,false);rt.setSize(Math.floor(w*PR),Math.floor(h*PR));for(const t of accT)t.setSize(Math.floor(w*PR),Math.floor(h*PR));postMat.uniforms.res.value.set(w*PR,h*PR);
  camera.aspect=w/h;camera.updateProjectionMatrix();pMat.uniforms.uScale.value=h*PR*0.5/Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
 }
@@ -1434,12 +1886,14 @@ function tearStep(dt){tearT+=dt;postMat.uniforms.tear.value=tearT;postMat.unifor
  renderer.setRenderTarget(null);renderer.render(postScene,postCam);
  if(tearT>tearEnd){tearT=-1;postMat.uniforms.tear.value=-1;white=1;frame.classList.remove('white');$('res').classList.remove('in');sfxReel();const f=tearCb;tearCb=null;f()}}
 /* after the white it simply starts again */
-function rideAgain(){gameOver();if(!canRide())return;startRun();beeped=true;stT=3.06;snapCam=true}
+function rideAgain(){const lv=!training();gameOver();if(lv||!canRide())return; // on the live ocean the next wave is the rider's decision
+ startRun();beeped=true;stT=3.06;snapCam=true}
 function nextWave(){show(null);$('hud').classList.remove('hide');resetWave(W.n+1);state='tow';stT=0;snapCam=true}
 function tick(dt,now){
+ if(SHARE&&isCard()!==wasCard)resize();
  const t0=performance.now();time+=dt;if(tearT>=0){tearStep(dt);return}if(white>0)white=Math.max(0,white-dt*1.6);postMat.uniforms.wht.value=white*white;stT+=dt;
  if(mode==='cam')trackCam(now);
- const inp=readInput(dt);
+ const inp=readInput(dt);gst=gest();armTick(dt);
  if(state==='calib')calibTick(dt);
  if(state==='calib'||state==='over'){if(mode==='cam'&&T.hands){T.handsT+=dt;if(T.handsT>0.7&&stT>1){T.handsT=0;startRun()}}else T.handsT=0}
  if(W.brk||state!=='ride'&&state!=='tow'){const inT=(S.ph==='tube'||S.ph==='surge')&&state==='ride';
@@ -1454,41 +1908,82 @@ function tick(dt,now){
   Object.assign(W,{g:1,lip:0.7,broke:1,tb:0,brk:true,dbl:0});W.bx=S.x-120;S.x=40;S.v=0.5;S.steer=0.25*Math.sin(time*0.9);S.crouch=0.25+0.2*Math.sin(time*0.7);S.vs=0;$('hud').classList.add('hide');surfer.visible=true;ski.visible=rope.visible=false;WX='sun';placeSurfer(dt);fx=S.x;fy=S.pos.y;fz=S.pos.z;
  }else if(state==='leader'){
   drawLeader(stT);if(!beeped&&stT>2.25){beeped=true;beep()}
-  if(stT>3.05){$('leader').classList.add('hide');if(!(mode==='cam'&&CAL.done))calibrate();state='tow';stT=0;$('hud').classList.remove('hide');resetWave(1)}
+  if(stT>3.05){$('leader').classList.add('hide');if(!((mode==='cam'||mode==='watch')&&CAL.done))calibrate();state='tow';stT=0;$('hud').classList.remove('hide');resetWave(1)}
   fx=S.x;fy=W.H*0.4;fz=W.H*0.7;
  }else{
   if(state==='tow'){
-   S.v=0.9+0.03*Math.sin(stT*1.4);S.spd=17;S.x+=S.spd*dt;S.th=0.02;S.steer=lerp(S.steer,0,dt*5);W.bx=S.x-120;W.g=0.5+0.02*stT;act(stT<2.6?`Волна ${W.n}: ${W.kind} · ${SKY[WX].name}`:stT<TOW-0.9?'Буксир заводит на вал':'Трос отпущен');
-   if(stT>TOW){state='ride';stT=0;S.phT=0}
+   S.v=0.9+0.03*Math.sin(stT*1.4);S.spd=17;S.x+=S.spd*dt;S.th=0.02;S.steer=lerp(S.steer,0,dt*5);W.bx=S.x-120;W.g=0.5+0.02*stT;act(stT<2.6?TR('Волна {0}: {1} · {2}',W.n,TR(W.kind),TR(SKY[WX].name)):stT<TOW-0.9?TR('Буксир заводит на вал'):TR('Трос отпущен'));
+   if(stT>TOW){watchSay('go');state='ride';stT=0;S.phT=0;once('first_wave_taken')}
   }else if(state==='ride')ride(dt,inp);
-  else if(state==='done'){S.x+=S.spd*dt;S.v=lerp(S.v,0.05,dt);S.th=lerp(S.th,-0.2,dt);if(stT>2.4)startTear(nextWave)}
+  else if(state==='done'){claimTick();S.x+=S.spd*dt;S.v=lerp(S.v,0.05,dt);S.th=lerp(S.th,-0.2,dt);if(stT>2.4)startTear(training()?nextWave:()=>{S.why=OKWHY;gameOver()})}
   else if(state==='inter'){if(stT>2.8){show(null);$('hud').classList.remove('hide');resetWave(W.n+1);state='tow';stT=0}}
   if(state==='wipe'){
    S.tumble+=dt;surfer.rotation.x+=dt*7;surfer.rotation.z+=dt*4;surfer.position.y=Math.max(-2,surfer.position.y-dt*(4+S.tumble*14));surfer.position.x+=dt*8;
-   shake=1;if(S.tumble>0.9)surfer.visible=false;if(stT>1.2)startTear(rideAgain,`${S.why} · ${Math.round(score).toLocaleString('ru-RU')}`);
-  }else if(state!=='over')placeSurfer(dt);
+   shake=1;if(S.tumble>0.9)surfer.visible=false;if(stT>1.2)swimStart();
+  }else if(state==='swim')swimTick(dt);
+  else if(state!=='over')placeSurfer(dt);
   // jet ski
   const tt=state==='tow'?0:stT;
-  if(state==='tow'||state==='ride'&&stT<7){const bx=S.x+13-tt*3,bz=lerp(1.5,-9,sstep(0,2.5,tt));
-   ski.position.set(bx,surfY(bx,bz)+0.1,bz);ski.rotation.set(0,sstep(0,2,tt)*0.5,noise1(time*1.2)*0.08);ski.visible=true;
-   rope.visible=state==='tow';if(rope.visible)rope.geometry.setFromPoints([S.pos.clone().add(new THREE.Vector3(0,2,0)),ski.position.clone().add(new THREE.Vector3(-2,1.2,0))]);
+  if(state==='swim'){}
+  else if(state==='tow'||state==='ride'&&stT<7){const bx=S.x+13-tt*3,bz=lerp(1.5,-9,sstep(0,2.5,tt));
+   const yw=sstep(0,2,tt)*0.5,hop=Math.max(0,noise1(time*1.7+9));ski.position.set(bx,surfY(bx,bz)-0.12+hop*0.35,bz);
+   ski.rotation.set(-yw*0.55+noise1(time*1.4)*0.06,yw,0.09+noise1(time*1.9)*0.07+hop*0.06,'YZX');skiMan.rotation.x=-yw*0.25;skiMan.position.y=-hop*0.05;ski.visible=true;
+   {const ca=Math.cos(yw),sa=Math.sin(yw),ox=bx-2.3*ca,oz=bz+2.3*sa; // water thrown up by the jet, and two low sheets from the hull
+    for(let i=0;i<3;i++){const k=rnd(6,13);emit(ox+rnd(-.2,.2),ski.position.y+.35,oz+rnd(-.2,.2),-k*ca*.5+rnd(-1,1),rnd(4,8.5),k*sa*.5+rnd(-1,1),rnd(.25,.8),.5,rnd(.45,.9),2.2,9,.5)}
+    for(const q of[1,-1])emit(bx+rnd(-1,1.4)*ca,ski.position.y+.25,bz+q*.8,rnd(0,4),rnd(1,3),q*rnd(2,5),rnd(.2,.6),.35,rnd(.3,.6),2,8,.6)}
+   ski.updateMatrixWorld();rope.visible=state==='tow';if(rope.visible)rope.geometry.setFromPoints([S.pos.clone().add(new THREE.Vector3(0,2,0)),ski.localToWorld(new THREE.Vector3(-1.78,.86,0))]);
   }else{ski.visible=rope.visible=false}
-  fx=S.x;fy=S.pos.y;fz=S.pos.z;
+  if(state==='swim'){fx=SWM.x;fy=0;fz=SWM.z}else{fx=S.x;fy=S.pos.y;fz=S.pos.z}
  }
  if(state==='over'&&stT<=2.5){fx=S.x;fy=S.pos.y;fz=S.pos.z}
  buildWave(fx,time);updWake(dt,(state==='ride'||state==='tow'||state==='done')&&!S.air);emitters(dt,fx);updP(dt);
  setSky(dt);U.time.value=time;U.bx.value=W.bx;U.L.value=W.H*1.45;
- postMat.uniforms.time.value=time;postMat.uniforms.flash.value*=Math.exp(-dt*3);postMat.uniforms.dark.value=lerp(postMat.uniforms.dark.value,S.tube&&state==='ride'?0.45:0,1-Math.exp(-dt*3));
- updCam(dt,fx,fy,fz);
+ postMat.uniforms.time.value=time;postMat.uniforms.flash.value*=Math.exp(-dt*3);postMat.uniforms.dark.value=lerp(postMat.uniforms.dark.value,state==='swim'&&SWM.ph==='under'?1.6:S.tube&&state==='ride'?0.45:0,1-Math.exp(-dt*3));
+ updCam(dt,fx,fy,fz);if(state==='swim')swimCam(dt);arms1.visible=state==='swim'&&SWM.ph!=='out';
  updAudio(dt,fx);
  renderer.setRenderTarget(rt);renderer.render(scene,camera);
  accMat.uniforms.prev.value=accT[0].texture;accMat.uniforms.k.value=Math.min(0.6,Math.exp(-dt*52)+0.02);renderer.setRenderTarget(accT[1]);renderer.render(accScene,postCam);accT.reverse();
  postMat.uniforms.tex.value=accT[0].texture;renderer.setRenderTarget(null);renderer.render(postScene,postCam);
- drawFX();drawChem(dt);if(state==='tow'||state==='ride'||state==='done')hud();else if(state!=='wipe')act('');vfDraw();
+ drawFX();drawChem(dt);if(state==='tow'||state==='ride'||state==='done')hud();else if(state!=='wipe')act('');vfDraw();hintTick();watchTick(dt);if(state==='ride')takeShot();
  if(window.NZ)NZ.ms=lerp(NZ.ms||0,performance.now()-t0,0.1);
 }
-resetWave(1);loadForecast();requestAnimationFrame(loop);
-window.NZ={get pr(){return PR},set pr(v){PR=v;renderer.setPixelRatio(v);resize()},get snd(){return SND},get ac(){return AC},resetWave,heroFrom,makeHero,set wx(v){WX=v;setSky(-1)},get wx(){return WX},get tear(){return tearT},snap(){snapCam=true},dbg:null,pause:false,auto:null,tick:n=>{for(let i=0;i<n;i++)tick(1/30,performance.now())},startRun:()=>startRun(),fakeCal:()=>{mode='cam';Object.assign(T,{ok:true,full:true,hands:false,tilt:0,ang:0,cy:0.5,leg:0.4,tor:0.3,sw:0.2,hips:true,cr:0,prevCr:0,pump:0});CAL.done=false;CAL.still=0;CAL.ref=null;show('calib');state='calib'},T,scene,mF,mB,get state(){return state},get score(){return score},S,W,FC};
+/* ================= SHARE =================
+   One frame of the ride is kept as a photograph and printed as a small film poster. */
+const SITE=(SHARE&&SHARE.site)||'https://aleksandrdarkroll.github.io/nazare/';
+const shotC=document.createElement('canvas');shotC.width=1080;shotC.height=650;
+const grab=c=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;d.getContext('2d').drawImage(c,0,0);return d};
+/* the best moment so far wins: small rider under the whole wall, else the tube, else the drop */
+function takeShot(){if(tearT>=0)return;const p=S.ph==='wall'&&S.phT>2.4&&shotW.wall>0.9?3:S.tube&&S.tubeT>0.7?2:S.ph==='drop'&&S.phT>1.4?1:0;
+ if(p>shotP){shotP=p;try{shotC.getContext('2d').drawImage($('gl'),0,0,1080,650)}catch(e){}}}
+let posterBlob=null,posterUrl='';
+function makePoster(){const r=lastRes,im=$('poster'),sv=$('oSave');posterBlob=null;im.classList.add('hide');sv.classList.add('hide');$('over').classList.remove('pic');if(!r||!r.shot)return;
+ const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');g.fillStyle='#070707';g.fillRect(0,0,1080,1350);
+ g.drawImage(r.shot,0,250);g.fillStyle='#ececec';g.textAlign='center';g.textBaseline='alphabetic';
+ g.font='400 168px "Abril Fatface",serif';g.fillText('NAZARÉ',540,186);
+ g.font='700 150px Oswald,sans-serif';g.fillText(nf(r.score),540,1078);
+ g.font='400 44px Oswald,sans-serif';g.fillText(`${TR('ВОЛНА {0} М · СИМУЛЯЦИЯ',r.face)} · ${r.label.toUpperCase()}`,540,1152,1000);
+ g.globalAlpha=.8;g.font='300 36px Oswald,sans-serif';g.fillText(`${TR(r.live?'ЖИВОЙ ОКЕАН':'ТРЕНИРОВКА')} · ${TR(r.why)}${r.hr?' · '+TR('пульс до {0}',r.hr):''}`,540,1210,1000);
+ g.globalAlpha=.6;g.font='300 30px Oswald,sans-serif';g.fillText(SITE.replace(/^https:\/\//,'').replace(/\/$/,''),540,1296,1000);g.globalAlpha=1;
+ c.toBlob(b=>{if(!b)return;posterBlob=b;if(posterUrl)URL.revokeObjectURL(posterUrl);posterUrl=URL.createObjectURL(b);im.src=posterUrl;im.alt=shareText(r);sv.href=posterUrl;im.classList.remove('hide');sv.classList.remove('hide');$('over').classList.add('pic')},'image/jpeg',0.9)}
+const shareText=r=>r?TR('Мой заезд в игре NAZARÉ: симуляция волны {0} м, {1} очков. Сможешь больше?',r.face,nf(r.score)):TR('Прокатись на гигантской волне в Назаре. Прямо в браузере, без установки.');
+function shareUrl(r){const q=new URLSearchParams();if(r&&r.key){q.set('w',r.key.replace('arch:',''));q.set('s',r.score)}q.set('utm_source','player');q.set('utm_medium','share');q.set('utm_campaign',r?'ride':'game');return SITE+'?'+q}
+async function doShare(r,msg){const text=shareText(r),url=shareUrl(r),d={title:'NAZARÉ',text,url};
+ if(r&&posterBlob&&window.File){const f=new File([posterBlob],'nazare.jpg',{type:'image/jpeg'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))d.files=[f]}catch(e){}}
+ if(navigator.share)try{await navigator.share(d);track(r?'ride_shared':'game_shared',{how:'sheet'});return}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);msg.textContent=TR('Ссылка скопирована.');track(r?'ride_shared':'game_shared',{how:'copy'})}catch(e){msg.textContent=TR('Скопируйте ссылку: {0}',url)}}
+$('shGame').onclick=()=>doShare(null,$('menuMsg'));$('oShare').onclick=()=>doShare(lastRes,$('oHint'));
+/* the last result can be opened from the menu, or while the jet ski pulls out for the next wave */
+function openResult(){if(!lastRes)return;state='over';stT=3;$('hud').classList.add('hide');$('vf').classList.add('hide');show('over');renderOver();renderLog()}
+$('shLast').onclick=$('shr').onclick=openResult;
+/* the first rides explain the controls on the picture itself */
+function hintTick(){const tow=state==='tow'&&tearT<0,b=$('shr'),on=!!lastRes&&tearT<0&&(state==='tow'||(state==='ride'&&(S.ph==='drop'||S.ph==='bottom')));if(b.classList.contains('hide')===on){b.classList.toggle('hide',!on);if(on)b.textContent=TR('Поделиться: {0}',nf(lastRes.score))}
+ const h=$('hint'),ho=tow&&runs<3&&mode==='keys'&&stT>0.4&&stT<TOW-0.5;if(h.classList.contains('hide')===ho){h.classList.toggle('hide',!ho);if(ho){$('hU').textContent=(FING?'':'← ')+TR('вверх по волне');$('hD').textContent=(FING?'':'→ ')+TR('вниз по волне');$('hC').textContent=TR(FING?'оба — присесть':'↓ — присесть')}}}
+/* language */
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{applyLang(b.dataset.lang);if(ARCH.e)ARCH.label=range(ARCH.e);shareTexts();renderForecast();renderLog();if(mapBase.width)buildMapBase();track('language_changed')});
+
+
+resetWave(1);renderForecast();loadForecast();requestAnimationFrame(loop);
+window.NZ={get pr(){return PR},set pr(v){PR=v;renderer.setPixelRatio(v);resize()},get snd(){return SND},get ac(){return AC},resetWave,heroFrom,makeHero,set wx(v){WX=v;setSky(-1)},get wx(){return WX},get tear(){return tearT},snap(){snapCam=true},dbg:null,pause:false,auto:null,tick:n=>{for(let i=0;i<n;i++)tick(1/30,performance.now())},startRun:()=>startRun(),fakeCal:()=>{mode='cam';Object.assign(T,{ok:true,full:true,hands:false,tilt:0,ang:0,cy:0.5,leg:0.4,tor:0.3,sw:0.2,hips:true,cr:0,prevCr:0,pump:0});CAL.done=false;CAL.still=0;CAL.ref=null;show('calib');state='calib'},T,WT,scene,mF,mB,get res(){return lastRes},get state(){return state},get score(){return score},S,W,FC};
 }
 </script>
 </body>
