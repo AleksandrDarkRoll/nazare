@@ -679,6 +679,7 @@ Object.assign(D,{
 'Волна сейчас ≈ {0} м · до {1}':['Wave now ≈ {0} m · until {1}','Onda agora ≈ {0} m · até às {1}'],
 '{0} · ожидается волна до {1} м':['{0} · wave expected up to {1} m','{0} · onda prevista até {1} m'],
 'С маяка':['From the cliff','Do farol'],
+'Чередуйте ← и →, держать пробел — слабый гребок':['Alternate ← and →; holding Space is a weak stroke','Alterne ← e →; manter o espaço dá uma braçada fraca'],
 'Ближайший старт · {0}':['Next ride · {0}','Próxima sessão · {0}'],
 'Обновить прогноз':['Refresh forecast','Atualizar previsão'],
 'Прогноз на 7 дней':['7-day forecast','Previsão para 7 dias'],
@@ -687,7 +688,6 @@ Object.assign(D,{
 'Ветер':['Wind','Vento']
 });
 Object.assign(D,{
-'Чередуйте ← и → или держите пробел':['Alternate ← and → or hold Space','Alterne ← e → ou mantenha espaço premido'],
 'Касайтесь слева и справа по очереди':['Tap left and right in turn','Toque à esquerda e à direita alternadamente'],
 'Поднимайте левую и правую руки по очереди':['Raise alternate arms','Levante os braços alternadamente'],
 'Машите рукой с часами':['Wave your watch arm','Mova o braço do relógio'],
@@ -2464,16 +2464,17 @@ function cancelSwimmingKeys(){
 }
 addEventListener('blur',cancelSwimmingKeys);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelSwimmingKeys()});
+let swimAuto=false;
 function swimHands(g,dt){
  if(!swimActive())return [];
  const held=heldHands();
- let mask=swimEdges;swimEdges=0;
+ let mask=swimEdges;swimEdges=0;swimAuto=false;
  // The watch produces a hand edge, then a second 'up' edge on the same
  // upswing. That higher threshold is meaningful for the grab, not a second pull.
  if(g.l||g.r)mask|=mode==='watch'?3:(g.l?1:0)|(g.r?2:0);
  else if(g.up&&(SWM.ph==='grab'||(mode!=='cam'&&mode!=='watch')))mask|=3;
  swimRepeat-=dt;
- if(!mask&&held&&swimRepeat<=0)mask=held;
+ if(!mask&&held&&swimRepeat<=0){mask=held;swimAuto=true}
  if(!mask)return [];
  swimRepeat=(held||mask)===3?.39:.72;
  return [mask===1?'l':mask===2?'r':SWM.nh||'l']
@@ -3060,8 +3061,8 @@ function makeSiren(index=0){
  return group;
 }
 
-/* The impact cuts to a submerged view looking back at a hole in the breaking lip.
-   The foam turns in world space. Roll the lens separately around its optical axis. */
+/* The impact cuts to the view under the broken lip: white water full of air, churned from several sides,
+   lit from the surface above. The lens rolls around its axis: the rider is tumbling. */
 const whirlpool=(()=>{
  const deep=new THREE.Scene(),clock={value:0},phase={value:0};
  const lowMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3074,31 +3075,33 @@ const whirlpool=(()=>{
   uniforms:{t:clock,sea:U.sea,p:phase},side:THREE.BackSide,depthWrite:false,
   vertexShader:`varying vec3 ray;void main(){ray=position-cameraPosition;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`varying vec3 ray;uniform sampler2D sea;uniform float t,p;
-   mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+   // Under a broken lip there is no tunnel and no swirl: the water is full of air, white all round,
+   // churned by several eddies at once. The surface is above, so the foam is lit from there and the deep below is dark.
+   // Within the dive it clears: the clouds thin out, light comes down in shafts, and at the end the surface breaks.
+   float tri(vec3 q,vec3 w){return texture2D(sea,q.yz).r*w.x+texture2D(sea,q.xz).g*w.y+texture2D(sea,q.xy).b*w.z;}
    void main(){
     vec3 n=normalize(ray);
-    vec2 uv=n.xy/max(.32,-n.z);
-    vec2 q=uv-vec2(.055*sin(t*4.),.058*cos(t*4.));
-    float l=length(q);
-    vec2 m=rot(-t*1.76+log(.27+l)*1.44)*q;
-    vec4 turbulence=texture2D(sea,m*.145+vec2(.043,-.021)*t);
-    vec2 r=m+.172*(turbulence.rg-.5);
-    vec4 a=texture2D(sea,r*.442+vec2(-.03,.024)*t);
-    vec4 b=texture2D(sea,r*.968+a.ba*.055);
-    vec4 c=texture2D(sea,r*2.8+vec2(.094,.13)*t+a.rg*.1);
-    float turbulent=.43*a.r+.34*b.g+.23*c.b;
-    float reach=l+.24*(turbulence.g-.5)+.19*(a.b-.5);
-    float rim=exp(-pow(abs(reach-.48)*3.9,2.));
-    float white=smoothstep(.35,.76,turbulent+.33*rim);
-    vec2 v=m/max(l,.005);
-    float rayA=texture2D(sea,v*.58+turbulence.ba*.039+vec2(t*.064,0.)).r;
-    float rayB=texture2D(sea,v*.23+.042*b.rg).b;
-    float froth=1.-smoothstep(.0,.09,abs(b.g+.32*(c.g-.5)-.53));
-    float beam=(.24+rayB*.39+rayA*.54)*exp(-l*.8);
-    float bright=exp(-pow(1.95*l,2.));
-    float lum=.023+beam*.59+.37*white*rim+.37*bright+.17*bright*(a.b-.5)+.16*froth*white+.155*(turbulent-.54);
-    lum*=.73+.27*smoothstep(-.4,.7,-n.z);
-    lum+=.35*smoothstep(.87,1.,p)*exp(-l*.6);
+    vec3 w=abs(n);w/=w.x+w.y+w.z;
+    float tt=abs(t),calm=smoothstep(.1,.85,p);
+    vec3 q=n*1.9;
+    vec3 o1=vec3(1.1,-.7,.6)*tt,o2=vec3(-.8,1.2,-.9)*tt;
+    float a=tri(q+o1+.3*sin(vec3(3.1,4.3,5.2)*tt),w);
+    float b=tri(q*1.9+o2+.55*a,w);
+    float c=tri(q*3.7-o1*1.8+.6*b,w);
+    float e=tri(q*9.7+o2*2.3+.4*c,w);
+    float churn=.48*a+.32*b+.15*c+.05*e;
+    float dens=mix(1.,.28,calm);
+    float foam=smoothstep(.5-.26*dens,.9-.2*dens,churn+.1*dens);foam*=foam*(3.-2.*foam);
+    float lace=1.-smoothstep(.0,.07,abs(b-.52+.3*(c-.5)));
+    float up=n.y,lit=smoothstep(-.8,.95,up);
+    float shafts=pow(max(up,0.),2.)*(.5+.5*texture2D(sea,n.xz/max(.3,up)*.31+vec2(.05*tt,.02*tt)).r)*calm;
+    // right after the hit: inside the whitewater, light comes from everywhere, bright lumps rush past
+    float white=.5+.18*up+.42*foam+.12*lace+.16*(e-.5);
+    // later: clearer water, dark below, the foam hangs under the surface
+    float clear=.05+.22*lit*lit+foam*(.1+.55*lit)+.07*lace*foam*lit+.26*shafts;
+    float lum=mix(white,clear,calm);
+    lum*=.85+.15*smoothstep(-.6,.4,-n.z);
+    lum+=.4*smoothstep(.86,1.,p)*smoothstep(-.3,1.,up);
     gl_FragColor=vec4(vec3(pow(clamp(lum,.012,1.),2.2)),1.);
    }`
  }));deep.add(dome);
@@ -3147,11 +3150,14 @@ const whirlpool=(()=>{
    k.scale.setScalar((.32+.68*flash)*[1.20,.95,1.11,.88][j]);
    k.userData.swim(t*1.51+j*1.74+SWM.offset*.51)
   }
+  // bubbles rise toward the surface; right after the hit the eddies throw them about, then they settle
+  const toss=1-sstep(.1,.75,u);
   for(let i=0;i<num;i++){
-   const j=i*4,d=seeds[j+1],amp=seeds[j+3],age=(seeds[j+2]+u*(.42+.74*amp))%1;
-   const theta=seeds[j]+dir*(t*(1.72+.66*amp)+1.2*Math.log(d+.1));
-   const r=d*(.71+.61*age)+.17*Math.sin(theta*4.)+.39*(1.-b);
-   xyz[i*3]=r*Math.cos(theta)*1.26;xyz[i*3+1]=r*Math.sin(theta)+.57*(age-.5);xyz[i*3+2]=.34-6.7*age
+   const j=i*4,ang=seeds[j],d=seeds[j+1],h=seeds[j+2],amp=seeds[j+3];
+   const y=((h+t*(.16+.34*amp)+.4*u)%1)*7.4-3.7;
+   xyz[i*3]=Math.cos(ang)*d*1.25+toss*(.55*Math.sin(t*5.3+ang*3.1)+.3*Math.sin(t*9.1+d*4.3));
+   xyz[i*3+1]=y+toss*.7*Math.sin(t*6.7+d*5.2+ang);
+   xyz[i*3+2]=-.3-(.5+.5*Math.sin(ang))*d*1.3+toss*.45*Math.cos(t*4.9+d*2.7)
   }
   dots.attributes.position.needsUpdate=true;
  }
@@ -3384,7 +3390,7 @@ function currentStep(s,dt){
  const tempo=2*Math.PI*t/s.period,side=s.impactSide;
  const pulse=.5+.5*Math.sin(1.71*t+p+.73*Math.sin(tempo*2.));
  const pull=.5+.5*Math.sin(tempo*3.1+.77*p-.44);
- const energy=s.intensity*rise;
+ const energy=s.intensity*rise*SWK.cur;
  // Cross-shore backwash and lateral drift. Distance left to the transom
  // changes even if the player stops stroking. The pilot holds station.
  const cross=side*energy*(.42+.94*Math.sin(1.03*t+.36*p)+.58*Math.sin(2.4*t+p));
@@ -3561,8 +3567,11 @@ function surfaceLens(){
 }
 
 const DIVE_LENGTH=.89;
+/* How hard the swim out is. The raft waits farther away, only alternating strokes pull properly,
+   a held key is a tired dog-paddle, the backwash is strong, and the arms tire after a few dozen strokes. */
+const SWK={d0:10,dW:7,alt:.9,same:.3,auto:.3,max:2.5,drag:.95,cur:1,tire:.15}; // raft 10 m away in a short set, 17 m in a long one
 const SWM={ph:'',t:0,x:0,z:0,h:0,v:0,ax:0,az:0,go:false,nx:0,res:0,up:0,al:-1,ar:-1,n:0,tot:0,miss:false,trial:false};
-const SWHINT={keys:'Чередуйте ← и → или держите пробел',fing:'Касайтесь слева и справа по очереди',cam:'Правая вниз, левая вверх. Затем наоборот',watch:'Машите рукой с часами',tilt:'Касайтесь слева и справа по очереди'};
+const SWHINT={keys:'Чередуйте ← и →, держать пробел — слабый гребок',fing:'Касайтесь слева и справа по очереди',cam:'Правая вниз, левая вверх. Затем наоборот',watch:'Машите рукой с часами',tilt:'Касайтесь слева и справа по очереди'};
 function swPads(){
  const n=SWM.nh;
  for(const [id,d] of [['swPL','l'],['swPR','r']]){
@@ -3572,7 +3581,7 @@ function swPads(){
 }
 function swimStart(){
  state='swim';stT=0;board.visible=false;
- Object.assign(SWM,{ph:'under',t:0,x:Math.min(S.x,603),z:146,h:1.946,v:0,go:false,held:0,nx:0,up:0,res:0,al:-1,ar:-1,n:0,tot:0,nh:'',d0:11+ sstep(11,14,W.setPeriod),miss:false,dir:SWM.turn});
+ Object.assign(SWM,{ph:'under',t:0,x:Math.min(S.x,603),z:146,h:1.946,v:0,go:false,held:0,nx:0,up:0,res:0,al:-1,ar:-1,n:0,tot:0,nh:'',d0:SWK.d0+SWK.dW*sstep(11,16,W.setPeriod),miss:false,dir:SWM.turn});
  SWM.ax=SWM.x+SWM.d0*Math.sin(SWM.h);SWM.az=SWM.z-SWM.d0*Math.cos(SWM.h);setCurrent(SWM);
  clearSwimInput();surfer.visible=rope.visible=ski.visible=false;
  $('hud').classList.add('hide');$('swim').classList.add('hide');$('vf').classList.add('hide');act('');
@@ -3632,10 +3641,10 @@ function swimTick(dt){
    const alternating=!s.nh||s.nh===hand,k=hand==='l'?'al':'ar';
    if(s[k]>=0&&s[k]<(mode==='cam'?.425:.5))continue;
    s[k]=0;s.n++;s.nh=hand==='l'?'r':'l';
-   s.v=Math.min(2.69,s.v+(alternating?.94:.44));
+   const tire=1-SWK.tire*sstep(8,36,s.n);s.v=Math.min(SWK.max,s.v+(swimAuto?SWK.auto:alternating?SWK.alt:SWK.same)*tire);
    const el=$(hand==='l'?'swPL':'swPR');el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),mode==='cam'?275:128);swPads()
   }
-  s.v*=Math.exp(-dt*.866);
+  s.v*=Math.exp(-dt*SWK.drag);
   const remain=currentStep(s,dt);
   $('swBarI').style.width=(s.nx/s.window*100)+'%';
   $('swD').textContent=TR('До плотика {0} м',Math.ceil(remain));
@@ -4303,7 +4312,7 @@ document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{applyLang(b.d
 
 
 resetWave(1);renderForecast();loadForecast();tick(1/60,performance.now());last=performance.now();requestAnimationFrame(loop);
-window.NZ={get cl(){return CL},get pr(){return PR},set pr(v){manualDensity=v;resize()},get snd(){return SND},get ac(){return AC},resetWave,heroFrom,makeHero,set wx(v){WX=v;setSky(-1)},get wx(){return WX},get tear(){return tearT},snap(){snapCam=true},dbg:null,pause:false,auto:null,tick:n=>{for(let i=0;i<n;i++)tick(1/30,performance.now())},startRun:()=>startRun(),fakeCal:()=>{mode='cam';Object.assign(T,{ok:true,full:true,hands:false,tilt:0,ang:0,cy:0.5,leg:0.4,tor:0.3,sw:0.2,hips:true,cr:0,prevCr:0,pump:0});CAL.done=false;CAL.still=0;CAL.ref=null;show('calib');state='calib'},T,WT,scene,mF,mB,get res(){return drillResult||lastRes},get state(){return state},get score(){return score},S,W,FC};
+window.NZ={get W(){return W},get cl(){return CL},get swk(){return SWK},get swm(){return SWM},get pr(){return PR},set pr(v){manualDensity=v;resize()},get snd(){return SND},get ac(){return AC},resetWave,heroFrom,makeHero,set wx(v){WX=v;setSky(-1)},get wx(){return WX},get tear(){return tearT},snap(){snapCam=true},dbg:null,pause:false,auto:null,tick:n=>{for(let i=0;i<n;i++)tick(1/30,performance.now())},startRun:()=>startRun(),fakeCal:()=>{mode='cam';Object.assign(T,{ok:true,full:true,hands:false,tilt:0,ang:0,cy:0.5,leg:0.4,tor:0.3,sw:0.2,hips:true,cr:0,prevCr:0,pump:0});CAL.done=false;CAL.still=0;CAL.ref=null;show('calib');state='calib'},T,WT,scene,mF,mB,get res(){return drillResult||lastRes},get state(){return state},get score(){return score},S,W,FC};
 }
 </script>
 </body>
