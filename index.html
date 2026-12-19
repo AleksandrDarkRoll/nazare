@@ -131,6 +131,7 @@ input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #res{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#1a1a1a;font:400 clamp(16px,2.4vw,26px) Oswald;opacity:0;transition:opacity .25s;pointer-events:none}#res.in{opacity:.8}
 #frame.white #vig,#frame.white #flick,#frame.white #chem,#frame.white #fx,#frame.white #grain{visibility:hidden}
 #esc{position:absolute;left:50%;top:3%;transform:translateX(-50%);pointer-events:auto;background:rgba(10,10,10,.5);border:0;border-radius:3px;color:#eee;opacity:.85;font:400 14px Oswald;padding:8px 16px;cursor:pointer;min-width:0}#esc:hover,#esc:focus-visible{opacity:1}
+#cliffB{position:absolute;left:calc(50% + 44px);top:3%;pointer-events:auto;background:rgba(10,10,10,.5);border:0;border-radius:3px;color:#eee;opacity:.6;font:400 14px Oswald;padding:8px 14px;cursor:pointer;min-width:0}#cliffB[aria-pressed=true]{opacity:1;text-decoration:underline;text-underline-offset:4px}
 #modes{max-width:560px;margin-left:auto;margin-right:auto}#modes [data-mode=cam]{flex:1 1 100%;max-width:none;padding-top:16px;padding-bottom:16px}#modes [data-mode=cam] b{font-size:1.5em}
 #modes button.hide{display:none}#modes button:not([data-mode=cam]){flex:1 1 40%;min-width:0;background:none;color:#ddd;border:1px solid #777;padding:8px 12px}body.share:not(.cam) #modes button{flex:1 1 100%;background:#e6e6e6;color:#111}
 body.share #mail,body.share #spot,body.share #notify,body.share #rot,body.share:not(.cam) [data-mode=cam],body.share [data-mode=tilt],body.share:not(.cam) [data-char=me],body.share:not(.net) .src{display:none!important}
@@ -357,6 +358,7 @@ body.low #calib.camera #calM{height:36px}
    <div id="gauge"><svg viewBox="0 0 100 60"><path d="M10 30 A40 40 0 0 1 90 30" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="2 3"/><g id="board"><ellipse cx="50" cy="30" rx="34" ry="5" fill="#eee"/><circle id="crouchDot" cx="50" cy="30" r="3" fill="#111"/></g></svg><div id="gaugeT">руль</div></div>
    <canvas id="map" width="520" height="600"></canvas>
    <button id="esc">Меню</button>
+   <button id="cliffB" aria-pressed="false" title="V">С маяка</button>
    <button id="shr" class="hide"></button>
    <div id="hint" class="hide" aria-hidden="true"><div><b>↑</b><span id="hU"></span></div><div><b>↓</b><span id="hD"></span></div><i id="hC"></i></div>
   <div id="cap">NAZARÉ · PRAIA DO NORTE</div>
@@ -676,6 +678,7 @@ Object.assign(D,{
 '{0} д':['{0} d','{0} d'],
 'Волна сейчас ≈ {0} м · до {1}':['Wave now ≈ {0} m · until {1}','Onda agora ≈ {0} m · até às {1}'],
 '{0} · ожидается волна до {1} м':['{0} · wave expected up to {1} m','{0} · onda prevista até {1} m'],
+'С маяка':['From the cliff','Do farol'],
 'Ближайший старт · {0}':['Next ride · {0}','Próxima sessão · {0}'],
 'Обновить прогноз':['Refresh forecast','Atualizar previsão'],
 'Прогноз на 7 дней':['7-day forecast','Previsão para 7 dias'],
@@ -2213,7 +2216,7 @@ $('cdown').onclick=()=>{if(FC.state==='open'&&sunnyPractice)chooseWeather(false)
 
 /* ================= INPUT ================= */
 let mode='keys',turned=false;const keys={};
-addEventListener('keydown',e=>{swimKeyDown(e);keys[e.code]=true;if(e.code==='KeyM')setMute(!muted);if(e.code==='KeyC')calibrate();
+addEventListener('keydown',e=>{swimKeyDown(e);keys[e.code]=true;if(e.code==='KeyM')setMute(!muted);if(e.code==='KeyC')calibrate();if(e.code==='KeyV'&&!e.repeat)toggleCliff();
  if((e.code==='Enter'||e.code==='KeyR')&&!e.repeat&&state==='over'&&stT>.4){e.preventDefault();startRun()};if(['ArrowLeft','ArrowRight','ArrowDown','Space'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.code]=false;swimHeld.delete(e.code)});
 const touches={l:false,r:false,any:false};
@@ -3684,6 +3687,38 @@ function skiPlace(x,z,yaw,dt,spd){const P=ski.position;P.x=x;P.z=z;const hop=spd
  pilotHead.rotation.set(.05,1.12*sstep(19,5,Math.hypot(SWM.x-x,SWM.z-z)),.1);
  if(spd>2){const ca=Math.cos(yaw),sa=Math.sin(yaw);for(let i=0;i<2;i++){const k=rnd(5,11);emit(x-2.3*ca,P.y+.35,z+2.3*sa,-k*ca*.5+rnd(-1,1),rnd(3,7),k*sa*.5+rnd(-1,1),rnd(.25,.7),.5,rnd(.4,.8),2.2,9,.5)}}}
 
+/* From the cliff: the way Nazaré is really filmed. A tripod high on the shore side, 400–500 m out,
+   a long lens that flattens the wall and leaves the rider a speck on it. The operator follows a little late,
+   the hands tremble, and the air between lens and wave is only as hazy as that distance makes it.
+   The film cuts here on its own for a few seconds on the open wall; the «С маяка» button (V) keeps it here. */
+const CL={lock:false,on:false,t:0,len:0,cool:0,p:new THREE.Vector3(),aim:new THREE.Vector3(),f:5};
+try{CL.lock=localStorage.getItem('nz_cliff')==='1'}catch(e){}
+function toggleCliff(){CL.lock=!CL.lock;if(!CL.lock&&CL.on)CL.len=0;$('cliffB').setAttribute('aria-pressed',String(CL.lock));try{localStorage.setItem('nz_cliff',CL.lock?'1':'')}catch(e){}}
+function cliffAim(fx,fy,fz){const Hc=W.H*lerp(0.72,1,W.g);return [new THREE.Vector3(fx-2,lerp(fy,Hc,0.35)+1,fz),Hc]}
+function cliffCut(fx,fy,fz){
+ const d=rnd(400,520),az=rnd(.5,.74);
+ CL.p.set(Math.min(fx+Math.cos(az)*d,X_CH+60),rnd(38,52),fz+Math.sin(az)*d); // never behind the headland: its rock starts just past the channel
+ CL.on=true;CL.t=0;CL.len=CL.lock?rnd(7,9):rnd(4.5,6);
+ const [a,Hc]=cliffAim(fx,fy,fz);CL.aim.copy(a);CL.f=clamp(2*THREE.MathUtils.radToDeg(Math.atan(Hc/CL.p.distanceTo(a))),2.5,12);
+}
+function cliffShot(dt,fx,fy,fz){
+ CL.cool-=dt;
+ const live=state==='ride'||state==='done';
+ const deep=S.tube&&W.tb>0.55; // from the cliff the tube hides the rider: the unlocked film goes back inside
+ if(CL.on&&(!live||!CL.lock&&(CL.t>CL.len||deep&&CL.t>1))){CL.on=false;CL.cool=rnd(9,14);snapCam=true;return false}
+ const auto=state==='ride'&&stT>13.75&&CL.cool<=0&&!S.air&&S.ph!=='drop'&&!deep&&W.g>0.8;
+ if(live&&(!CL.on&&(CL.lock||auto)||CL.on&&CL.lock&&CL.t>CL.len))cliffCut(fx,fy,fz);
+ if(!CL.on)return false;
+ CL.t+=dt;
+ const [a,Hc]=cliffAim(fx,fy,fz),d=CL.p.distanceTo(a);
+ CL.aim.lerp(a,1-Math.exp(-dt*2.2));
+ CL.f=lerp(CL.f,clamp(2*THREE.MathUtils.radToDeg(Math.atan(Hc/d)),2.5,12),1-Math.exp(-dt*.6));
+ const j=d*(0.0007*noise1(time*.8+3)+0.00025*noise1(time*6.3)+0.0015*shake*noise1(time*13)),k=d*(0.0006*noise1(time*.7+11)+0.0002*noise1(time*5.1+4));
+ lens(CL.p,new THREE.Vector3(CL.aim.x+k*.6,CL.aim.y+j,CL.aim.z-k*.8),CL.f,.004*noise1(time*.5+2),'cliff');
+ const fd=Math.min(wxCur?wxCur.fogD:FOGD,.78/d);U.fogD.value=fd;scene.fog.density=fd;
+ shake=Math.max(0,shake-dt*1.5);
+ return true
+}
 let snapCam=true,shake=0;const camP=new THREE.Vector3(),camT=new THREE.Vector3();let camF=40;
 /* A wave is only as big as the person next to it, so the film is cut around that:
    near — on the rope, close enough to see how tall the rider is: the ruler for everything after;
@@ -3732,6 +3767,7 @@ function updCam(dt,fx,fy,fz){
   lens(V(fx-4.72-1.1*u,fy+1.34+breath+.57*u,fz+2.81+u*.34),V(fx+5.25,fy+3.15+.18*u-ahead*.74,fz+2.06),64+4*u,-.017+breath*.15,'sunline');
   snapCam=true;return
  }
+ if(cliffShot(dt,fx,fy,fz))return;
  const wasChase=previousShot==='chase';cut=previousShot!=='follow';previousShot='follow';
  const H=W.H*W.g,L=H*1.45;let want='wall';
  if(state==='tow')want='edge';
@@ -3909,7 +3945,7 @@ $('archBack').onclick=()=>show('menu');
 $('archGo').onclick=()=>{const e=selSw;if(!e)return;setArch(e);stayArch=!!SHARE;DARE=0;show('menu');opening=false;
  if(!SHARE)$('menuMsg').textContent=TR('Тренировка: массив {0} — волна около {1} м, период {2} с. Результат пойдёт в журнал этого массива. Выберите управление.',ARCH.label,Math.round(ARCH.face),ARCH.tp.toFixed(1));renderForecast()};
 $('again').onclick=()=>startRun();
-$('esc').onclick=()=>$('toMenu').click();$('swSkip').onclick=()=>{if(tearT<0)$('toMenu').click()};addEventListener('keydown',e=>{if(e.code==='Escape'&&tearT<0&&(state==='calib'||state==='ride'||state==='tow'||state==='over'||state==='swim'))$('toMenu').click()});
+$('esc').onclick=()=>$('toMenu').click();$('cliffB').onclick=e=>{e.stopPropagation();toggleCliff();$('cliffB').blur()};$('cliffB').addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});$('cliffB').setAttribute('aria-pressed',String(CL.lock));$('swSkip').onclick=()=>{if(tearT<0)$('toMenu').click()};addEventListener('keydown',e=>{if(e.code==='Escape'&&tearT<0&&(state==='calib'||state==='ride'||state==='tow'||state==='over'||state==='swim'))$('toMenu').click()});
 $('toMenu').onclick=()=>{leaveWater();drillResult=null;SWM.res=0;SWM.trial=SWM.miss=false;$('swim').classList.add('hide');if(mode==='cam'){mode='keys';releaseBody();resize()}state='menu';runT=null;activeRideSky=null;show('menu');$('hud').classList.add('hide');$('vf').classList.add('hide');renderForecast();loadForecast()};
 let wake=null;async function keepAwake(){try{if(navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&state!=='menu')keepAwake()});
@@ -4267,7 +4303,7 @@ document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{applyLang(b.d
 
 
 resetWave(1);renderForecast();loadForecast();tick(1/60,performance.now());last=performance.now();requestAnimationFrame(loop);
-window.NZ={get pr(){return PR},set pr(v){manualDensity=v;resize()},get snd(){return SND},get ac(){return AC},resetWave,heroFrom,makeHero,set wx(v){WX=v;setSky(-1)},get wx(){return WX},get tear(){return tearT},snap(){snapCam=true},dbg:null,pause:false,auto:null,tick:n=>{for(let i=0;i<n;i++)tick(1/30,performance.now())},startRun:()=>startRun(),fakeCal:()=>{mode='cam';Object.assign(T,{ok:true,full:true,hands:false,tilt:0,ang:0,cy:0.5,leg:0.4,tor:0.3,sw:0.2,hips:true,cr:0,prevCr:0,pump:0});CAL.done=false;CAL.still=0;CAL.ref=null;show('calib');state='calib'},T,WT,scene,mF,mB,get res(){return drillResult||lastRes},get state(){return state},get score(){return score},S,W,FC};
+window.NZ={get cl(){return CL},get pr(){return PR},set pr(v){manualDensity=v;resize()},get snd(){return SND},get ac(){return AC},resetWave,heroFrom,makeHero,set wx(v){WX=v;setSky(-1)},get wx(){return WX},get tear(){return tearT},snap(){snapCam=true},dbg:null,pause:false,auto:null,tick:n=>{for(let i=0;i<n;i++)tick(1/30,performance.now())},startRun:()=>startRun(),fakeCal:()=>{mode='cam';Object.assign(T,{ok:true,full:true,hands:false,tilt:0,ang:0,cy:0.5,leg:0.4,tor:0.3,sw:0.2,hips:true,cr:0,prevCr:0,pump:0});CAL.done=false;CAL.still=0;CAL.ref=null;show('calib');state='calib'},T,WT,scene,mF,mB,get res(){return drillResult||lastRes},get state(){return state},get score(){return score},S,W,FC};
 }
 </script>
 </body>
